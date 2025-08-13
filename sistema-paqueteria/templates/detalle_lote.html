@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle del Lote {{ lote.numero_lote }} - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header con información del lote -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 text-primary">
+                        <i class="fas fa-archive"></i> {{ lote.numero_lote }}
+                    </h1>
+                    <p class="lead text-muted">Detalle completo del lote de {{ lote.tipo_lote }}</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('listar_lotes') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Volver a Lotes
+                    </a>
+                    {% if lote.estado == 'abierto' %}
+                    {% if lote.tipo_lote == 'despacho' %}
+                    <form method="POST" action="{{ url_for('cerrar_lote_despacho', lote_id=lote.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-warning" onclick="return confirm('¿Está seguro de cerrar este lote? Los paquetes cambiarán a estado \'en camino\'.')">
+                            <i class="fas fa-lock"></i> Cerrar Lote
+                        </button>
+                    </form>
+                    {% else %}
+                    <button id="btnCerrarLote" class="btn btn-warning" data-lote-id="{{ lote.id }}">
+                        <i class="fas fa-lock"></i> Cerrar Lote
+                    </button>
+                    {% endif %}
+                    {% endif %}
+                    {% if lote.estado == 'cerrado' %}
+                    <a href="{{ url_for('generar_reporte_lote_pdf', lote_id=lote.id) }}" class="btn btn-success" target="_blank">
+                        <i class="fas fa-file-pdf"></i> Descargar PDF
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del lote -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Información del Lote
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-barcode"></i> Número de Lote:</strong><br>
+                            <span class="badge bg-primary fs-6">{{ lote.numero_lote }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-clipboard-list"></i> Número de Guía:</strong><br>
+                            <span class="badge bg-success fs-6">{{ lote.numero_guia }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-tags"></i> Tipo:</strong><br>
+                            <span class="badge bg-info fs-6">{{ lote.tipo_lote.title() }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-traffic-light"></i> Estado:</strong><br>
+                            {% if lote.estado == 'abierto' %}
+                            <span class="badge bg-success fs-6">Abierto</span>
+                            {% else %}
+                            <span class="badge bg-secondary fs-6">Cerrado</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-calendar-plus"></i> Fecha Apertura:</strong><br>
+                            <span class="text-muted">{{ lote.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-user"></i> Abierto por:</strong><br>
+                            <span class="text-muted">{{ lote.usuario_apertura.nombre }}</span>
+                        </div>
+                        {% if lote.fecha_cierre %}
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-calendar-times"></i> Fecha Cierre:</strong><br>
+                            <span class="text-muted">{{ lote.fecha_cierre.strftime('%d/%m/%Y %H:%M') }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fas fa-user-lock"></i> Cerrado por:</strong><br>
+                            <span class="text-muted">{{ lote.usuario_cierre.nombre if lote.usuario_cierre else 'N/A' }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if lote.notas %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <strong><i class="fas fa-sticky-note"></i> Notas:</strong><br>
+                            <p class="text-muted">{{ lote.notas }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas del lote -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3><i class="fas fa-boxes"></i></h3>
+                    <h2>{{ lote.total_paquetes }}</h2>
+                    <p class="mb-0">Total Paquetes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3><i class="fas fa-weight"></i></h3>
+                    <h2>{{ "%.2f"|format(lote.total_libras) }}</h2>
+                    <p class="mb-0">Total Libras</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3><i class="fas fa-dollar-sign"></i></h3>
+                    <h2>${{ "%.2f"|format(lote.total_precio) }}</h2>
+                    <p class="mb-0">Total Precio</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3><i class="fas fa-calculator"></i></h3>
+                    <h2>${{ "%.2f"|format(lote.total_precio / lote.total_libras if lote.total_libras > 0 else 0) }}</h2>
+                    <p class="mb-0">Precio/Libra</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de paquetes del lote -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Paquetes del Lote ({{ paquetes|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if paquetes %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Tracking</th>
+                                    <th>Cliente</th>
+                                    <th>Peso (lbs)</th>
+                                    <th>Tipo</th>
+                                    <th>Precio</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for paquete in paquetes %}
+                                <tr>
+                                    <td>
+                                        <strong class="text-primary">{{ paquete.numero_seguimiento }}</strong><br>
+                                        <small class="text-muted">{{ paquete.warehouse_code }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}</strong><br>
+                                        <small class="text-muted">{{ paquete.cliente.codigo_cliente }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ "%.2f"|format(paquete.peso_libras) }} lbs</span>
+                                    </td>
+                                    <td>
+                                        {% if paquete.tipo_libra == 'salud' %}
+                                        <span class="badge bg-success">Salud</span>
+                                        {% else %}
+                                        <span class="badge bg-info">Regular</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">${{ "%.2f"|format(paquete.precio_total) }}</strong>
+                                    </td>
+                                    <td>
+                                        {{ paquete.fecha_registro.strftime('%d/%m/%Y %H:%M') }}
+                                    </td>
+                                    <td>
+                                        {% if paquete.estado == 'recibido' %}
+                                        <span class="badge bg-primary">Recibido</span>
+                                        {% elif paquete.estado == 'en_transito' %}
+                                        <span class="badge bg-warning">En Tránsito</span>
+                                        {% elif paquete.estado == 'entregado' %}
+                                        <span class="badge bg-success">Entregado</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ paquete.estado.title() }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('generar_etiqueta', paquete_id=paquete.id) }}" 
+                                               class="btn btn-outline-primary" target="_blank" title="Imprimir Etiqueta">
+                                                <i class="fas fa-print"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No hay paquetes en este lote</h5>
+                        <p class="text-muted">Los paquetes aparecerán aquí cuando sean registrados en este lote.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function cerrarLote(loteId) {
+    if (!confirm('¿Está seguro de que desea cerrar este lote? Esta acción no se puede deshacer fácilmente.')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/lote/${loteId}/cerrar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(`Lote cerrado exitosamente!\n\nTotales finales:\n• Paquetes: ${result.totales.paquetes}\n• Libras: ${result.totales.libras}\n• Precio: ${result.totales.precio}`);
+            
+            // Recargar la página para mostrar el nuevo estado
+            window.location.reload();
+        } else {
+            alert(`Error al cerrar lote: ${result.message}`);
+        }
+    } catch (error) {
+        alert('Error de conexión al cerrar lote');
+        console.error('Error:', error);
+    }
+}
+
+// Agregar event listener para el botón de cerrar lote
+document.addEventListener('DOMContentLoaded', function() {
+    const btnCerrarLote = document.getElementById('btnCerrarLote');
+    if (btnCerrarLote) {
+        btnCerrarLote.addEventListener('click', function() {
+            const loteId = this.getAttribute('data-lote-id');
+            cerrarLote(loteId);
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recibo {{ recibo.numero_recibo }}</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: white;
+            color: #333;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .recibo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #28a745;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .header h2 {
+            margin: 5px 0;
+            font-size: 18px;
+            font-weight: normal;
+        }
+        
+        .header h3 {
+            margin: 5px 0 0 0;
+            font-size: 16px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            color: #28a745;
+            font-size: 14px;
+            font-weight: bold;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dotted #ddd;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: normal;
+        }
+        
+        .total-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .total-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+        }
+        
+        .security-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .security-hash {
+            font-family: 'Courier New', monospace;
+            font-size: 8px;
+            word-break: break-all;
+            background: white;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        
+        @media print {
+            body { margin: 0; padding: 10px; }
+            .recibo-container { border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+    <div class="recibo-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏢 SISTEMA DE PAQUETERÍA</h1>
+            <h2>RECIBO DE COBRO OFICIAL</h2>
+            <h3>{{ recibo.numero_recibo }}</h3>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- Información del recibo -->
+            <div class="section">
+                <div class="section-title">📋 Información del Recibo</div>
+                <div class="info-grid">
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Número de Recibo:</span>
+                            <span class="info-value">{{ recibo.numero_recibo }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Fecha de Cobro:</span>
+                            <span class="info-value">{{ recibo.fecha_cobro.strftime('%d/%m/%Y %H:%M') }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Método de Pago:</span>
+                            <span class="info-value">{{ recibo.metodo_pago.title() }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        {% if recibo.numero_comprobante %}
+                        <div class="info-item">
+                            <span class="info-label">Comprobante:</span>
+                            <span class="info-value">{{ recibo.numero_comprobante }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="info-item">
+                            <span class="info-label">Ubicación:</span>
+                            <span class="info-value">{{ recibo.ubicacion_entrega }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Estado:</span>
+                            <span class="info-value">{{ "Activo" if recibo.activo else "Inactivo" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información del paquete -->
+            <div class="section">
+                <div class="section-title">📦 Información del Paquete</div>
+                <div class="info-grid">
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Tracking:</span>
+                            <span class="info-value">{{ recibo.paquete.numero_seguimiento }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Warehouse:</span>
+                            <span class="info-value">{{ recibo.paquete.warehouse_code }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Descripción:</span>
+                            <span class="info-value">{{ recibo.paquete.descripcion }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Peso Total:</span>
+                            <span class="info-value">{{ recibo.paquete.peso_libras }} lbs</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Precio por Libra:</span>
+                            <span class="info-value">₡{{ "%.2f"|format(recibo.paquete.precio_por_libra) }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Tipo de Libra:</span>
+                            <span class="info-value">{{ recibo.paquete.tipo_libra.title() }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información del cliente -->
+            <div class="section">
+                <div class="section-title">👤 Información del Cliente</div>
+                <div class="info-grid">
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Código Cliente:</span>
+                            <span class="info-value">{{ recibo.paquete.cliente.codigo_cliente }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Nombre:</span>
+                            <span class="info-value">{{ recibo.paquete.cliente.nombre }} {{ recibo.paquete.cliente.apellidos }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Cédula:</span>
+                            <span class="info-value">{{ recibo.paquete.cliente.cedula }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Teléfono:</span>
+                            <span class="info-value">{{ recibo.paquete.cliente.telefono_principal }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">{{ recibo.paquete.cliente.email }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Tipo Entrega:</span>
+                            <span class="info-value">{{ recibo.paquete.cliente.tipo_entrega.title() }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información del agente -->
+            <div class="section">
+                <div class="section-title">👨‍💼 Agente de Entrega</div>
+                <div class="info-grid">
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Nombre:</span>
+                            <span class="info-value">{{ recibo.usuario_entrega.nombre }} {{ recibo.usuario_entrega.apellido }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Rol:</span>
+                            <span class="info-value">{{ recibo.usuario_entrega.rol.title() }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        {% if recibo.usuario_entrega.codigo_empleado %}
+                        <div class="info-item">
+                            <span class="info-label">Código Empleado:</span>
+                            <span class="info-value">{{ recibo.usuario_entrega.codigo_empleado }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="info-item">
+                            <span class="info-label">Usuario:</span>
+                            <span class="info-value">{{ recibo.usuario_entrega.username }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Total a cobrar -->
+            <div class="total-section">
+                <div style="font-size: 18px; margin-bottom: 10px;">MONTO TOTAL COBRADO</div>
+                <div class="total-amount">₡{{ "%.2f"|format(recibo.monto_cobrado) }}</div>
+            </div>
+            
+            <!-- Notas de entrega -->
+            {% if recibo.notas_entrega %}
+            <div class="section">
+                <div class="section-title">📝 Notas de Entrega</div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                    {{ recibo.notas_entrega }}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Información de seguridad -->
+            <div class="security-info">
+                <div class="section-title" style="margin-bottom: 10px;">🔒 Información de Seguridad</div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Fecha de Creación:</strong> {{ recibo.fecha_creacion.strftime('%d/%m/%Y %H:%M:%S') }}
+                </div>
+                <div>
+                    <strong>Hash de Verificación:</strong>
+                    <div class="security-hash">{{ recibo.hash_seguridad }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <strong>DOCUMENTO OFICIAL E INMUTABLE</strong><br>
+            Este recibo es un comprobante oficial del Sistema de Paquetería.<br>
+            Para verificar su autenticidad, contacte al administrador del sistema.<br>
+            Generado automáticamente el {{ recibo.fecha_creacion.strftime('%d/%m/%Y a las %H:%M:%S') }}
+        </div>
+    </div>
+    
+    <script>
+        // Auto-print cuando se carga la página
+        window.onload = function() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Lote {{ lote.numero_lote }} - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="display-5 text-primary">
+                    <i class="fas fa-edit"></i> Editar Lote
+                </h1>
+                <p class="lead text-muted">Modificar información del lote {{ lote.numero_lote }}</p>
+                {% if lote.estado == 'cerrado' %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Advertencia:</strong> Este lote está cerrado. Solo administradores pueden editarlo.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Formulario de Edición -->
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit"></i> Información del Lote
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="needs-validation" novalidate>
+                        <!-- Número de Lote (Solo lectura) -->
+                        <div class="mb-4">
+                            <label for="numero_lote" class="form-label">
+                                <strong><i class="fas fa-barcode"></i> Número de Lote:</strong>
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="numero_lote" 
+                                   value="{{ lote.numero_lote }}"
+                                   readonly
+                                   style="background-color: #f8f9fa; font-weight: bold;">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                El número de lote no se puede modificar.
+                            </div>
+                        </div>
+
+                        <!-- Número de Guía -->
+                        <div class="mb-4">
+                            <label for="numero_guia" class="form-label">
+                                <strong><i class="fas fa-clipboard-list"></i> Número de Guía:</strong>
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="numero_guia" 
+                                   name="numero_guia" 
+                                   value="{{ lote.numero_guia }}"
+                                   placeholder="Ingrese el número de guía del transportista"
+                                   required
+                                   style="font-size: 1.2rem; font-weight: bold;">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                Número que identifica la guía del transportista para este lote.
+                            </div>
+                            <div class="invalid-feedback">
+                                El número de guía es obligatorio.
+                            </div>
+                        </div>
+
+                        <!-- Tipo de Lote (Solo lectura si tiene paquetes) -->
+                        <div class="mb-4">
+                            <label for="tipo_lote" class="form-label">
+                                <strong><i class="fas fa-tags"></i> Tipo de Lote:</strong>
+                            </label>
+                            {% if lote.total_paquetes > 0 %}
+                            <input type="text" 
+                                   class="form-control" 
+                                   value="{{ lote.tipo_lote.title() }}"
+                                   readonly
+                                   style="background-color: #f8f9fa;">
+                            <input type="hidden" name="tipo_lote" value="{{ lote.tipo_lote }}">
+                            <div class="form-text text-warning">
+                                <i class="fas fa-exclamation-triangle"></i> 
+                                No se puede cambiar el tipo porque el lote ya tiene paquetes asociados.
+                            </div>
+                            {% else %}
+                            <select class="form-select form-select-lg" id="tipo_lote" name="tipo_lote" required>
+                                <option value="recepcion" {% if lote.tipo_lote == 'recepcion' %}selected{% endif %}>Recepción de Paquetes</option>
+                                <option value="despacho" {% if lote.tipo_lote == 'despacho' %}selected{% endif %}>Despacho de Paquetes</option>
+                            </select>
+                            {% endif %}
+                        </div>
+
+                        <!-- Estado del Lote -->
+                        <div class="mb-4">
+                            <label for="estado" class="form-label">
+                                <strong><i class="fas fa-traffic-light"></i> Estado del Lote:</strong>
+                            </label>
+                            {% if session.rol == 'admin' %}
+                            <select class="form-select form-select-lg" id="estado" name="estado" required>
+                                <option value="abierto" {% if lote.estado == 'abierto' %}selected{% endif %}>Abierto</option>
+                                <option value="cerrado" {% if lote.estado == 'cerrado' %}selected{% endif %}>Cerrado</option>
+                            </select>
+                            <div class="form-text">
+                                <i class="fas fa-user-shield"></i> 
+                                Solo administradores pueden cambiar el estado del lote.
+                            </div>
+                            {% else %}
+                            <input type="text" 
+                                   class="form-control" 
+                                   value="{{ lote.estado.title() }}"
+                                   readonly
+                                   style="background-color: #f8f9fa;">
+                            <input type="hidden" name="estado" value="{{ lote.estado }}">
+                            <div class="form-text text-warning">
+                                <i class="fas fa-lock"></i> 
+                                Solo administradores pueden modificar el estado del lote.
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Notas -->
+                        <div class="mb-4">
+                            <label for="notas" class="form-label">
+                                <strong><i class="fas fa-sticky-note"></i> Notas:</strong>
+                            </label>
+                            <textarea class="form-control" 
+                                      id="notas" 
+                                      name="notas" 
+                                      rows="4"
+                                      placeholder="Observaciones adicionales sobre este lote...">{{ lote.notas or '' }}</textarea>
+                        </div>
+
+                        <!-- Información de fechas (Solo lectura) -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong><i class="fas fa-calendar-plus"></i> Fecha de Apertura:</strong>
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       value="{{ lote.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}"
+                                       readonly
+                                       style="background-color: #f8f9fa;">
+                            </div>
+                            {% if lote.fecha_cierre %}
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong><i class="fas fa-calendar-times"></i> Fecha de Cierre:</strong>
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       value="{{ lote.fecha_cierre.strftime('%d/%m/%Y %H:%M') }}"
+                                       readonly
+                                       style="background-color: #f8f9fa;">
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('ver_lote', lote_id=lote.id) }}" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-save"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Información del Lote -->
+            <div class="card mt-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Estadísticas del Lote
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h4 class="text-primary">{{ lote.total_paquetes }}</h4>
+                            <small class="text-muted">Paquetes</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-warning">{{ "%.2f"|format(lote.total_libras) }}</h4>
+                            <small class="text-muted">Libras</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-success">${{ "%.2f"|format(lote.total_precio) }}</h4>
+                            <small class="text-muted">Precio Total</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-info">{{ lote.usuario_apertura.nombre }}</h4>
+                            <small class="text-muted">Creado por</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advertencias -->
+            <div class="card mt-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Advertencias Importantes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li><strong>Número de Guía:</strong> Asegúrese de que corresponda al transportista correcto.</li>
+                        <li><strong>Estado del Lote:</strong> Cambiar de cerrado a abierto permitirá agregar más paquetes.</li>
+                        <li><strong>Tipo de Lote:</strong> No se puede cambiar si ya tiene paquetes asociados.</li>
+                        <li><strong>Permisos:</strong> Solo administradores pueden editar lotes cerrados.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validación del formulario
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+
+    // Convertir número de guía a mayúsculas
+    document.getElementById('numero_guia').addEventListener('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Confirmación para cambios críticos
+    document.getElementById('estado').addEventListener('change', function() {
+        if (this.value === 'abierto' && '{{ lote.estado }}' === 'cerrado') {
+            if (!confirm('¿Está seguro de que desea reabrir este lote? Esto permitirá agregar más paquetes.')) {
+                this.value = 'cerrado';
+            }
+        }
+    });
+</script>
+{% endblock %}

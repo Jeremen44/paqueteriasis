@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Ruta Diaria - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-6 text-primary">
+                <i class="fas fa-route"></i> Mi Ruta Diaria
+            </h1>
+            <p class="lead text-muted">Entregas programadas para {{ fecha_hoy.strftime('%d/%m/%Y') }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('mensajero_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Estadísticas de la Ruta -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-boxes fa-2x mb-2"></i>
+                    <h3>{{ total_paquetes }}</h3>
+                    <p class="mb-0">Total Paquetes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h3>{{ total_entregados }}</h3>
+                    <p class="mb-0">Entregados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h3>{{ total_paquetes - total_entregados }}</h3>
+                    <p class="mb-0">Pendientes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage fa-2x mb-2"></i>
+                    <h3>{{ porcentaje_entrega }}%</h3>
+                    <p class="mb-0">Completado</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if ruta_diaria %}
+        <!-- Lista de Entregas -->
+        {% for item in ruta_diaria %}
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-truck me-2"></i>
+                    Lote {{ item.lote.numero_lote }}
+                    <span class="badge bg-light text-dark ms-2">{{ item.paquetes|length }} paquetes</span>
+                    {% if item.lote.estado == 'cerrado' %}
+                        <span class="badge bg-success ms-2">
+                            <i class="fas fa-check"></i> Cerrado
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning ms-2">
+                            <i class="fas fa-clock"></i> Abierto
+                        </span>
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for paquete_info in item.paquetes %}
+                    <div class="col-lg-6 col-md-12 mb-3">
+                        <div class="card border-left-primary h-100 {% if paquete_info.entregado %}bg-light{% endif %}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title text-primary mb-0">
+                                        <i class="fas fa-box me-1"></i>
+                                        {{ paquete_info.paquete.numero_seguimiento }}
+                                    </h6>
+                                    {% if paquete_info.entregado %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Entregado
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock"></i> Pendiente
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <strong class="text-dark">{{ paquete_info.cliente.nombre }} {{ paquete_info.cliente.apellidos }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ paquete_info.cliente.codigo_cliente }}</small>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                                    <small class="text-muted">{{ paquete_info.direccion_completa }}</small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <i class="fas fa-phone text-success me-1"></i>
+                                    <small class="text-muted">{{ paquete_info.telefonos }}</small>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-weight-hanging me-1"></i>{{ paquete_info.paquete.peso_libras }} lbs
+                                    </small>
+                                    
+                                    {% if not paquete_info.entregado and item.lote.estado == 'cerrado' %}
+                                        <button class="btn btn-sm btn-success" onclick="marcarEntregado('{{ paquete_info.paquete.id }}')">
+                                            <i class="fas fa-check me-1"></i>Entregar
+                                        </button>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Botones de acción -->
+                                <div class="mt-2">
+                                    <a href="tel:{{ paquete_info.cliente.telefono_principal }}" class="btn btn-sm btn-outline-success me-1">
+                                        <i class="fas fa-phone"></i>
+                                    </a>
+                                    <a href="https://maps.google.com/maps?q={{ paquete_info.direccion_completa|urlencode }}" 
+                                       target="_blank" class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="fas fa-map"></i>
+                                    </a>
+                                    <a href="{{ url_for('trazabilidad_paquete', numero_seguimiento=paquete_info.paquete.numero_seguimiento) }}" 
+                                       target="_blank" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-route"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- No hay entregas para hoy -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 text-center py-5">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted">No hay entregas programadas para hoy</h4>
+                        <p class="text-muted">No tienes lotes asignados para la fecha {{ fecha_hoy.strftime('%d/%m/%Y') }}</p>
+                        <a href="{{ url_for('mensajero_dashboard') }}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal para confirmar entrega -->
+<div class="modal fade" id="confirmarEntregaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle text-success me-2"></i>
+                    Confirmar Entrega
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Confirmas que el paquete ha sido entregado exitosamente al cliente?</p>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Esta acción no se puede deshacer. El paquete será marcado como entregado.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="confirmarEntregaBtn">
+                    <i class="fas fa-check me-2"></i>Confirmar Entrega
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let paqueteIdParaEntregar = null;
+
+function marcarEntregado(paqueteId) {
+    paqueteIdParaEntregar = paqueteId;
+    const modal = new bootstrap.Modal(document.getElementById('confirmarEntregaModal'));
+    modal.show();
+}
+
+document.getElementById('confirmarEntregaBtn').addEventListener('click', function() {
+    if (paqueteIdParaEntregar) {
+        fetch(`/marcar_paquete_entregado/${paqueteIdParaEntregar}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Recargar la página para mostrar el estado actualizado
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Error al marcar el paquete como entregado');
+        });
+        
+        // Cerrar modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('confirmarEntregaModal'));
+        modal.hide();
+    }
+});
+
+// Actualizar página cada 30 segundos para reflejar cambios en tiempo real
+setInterval(function() {
+    // Solo actualizar si no hay modales abiertos
+    if (!document.querySelector('.modal.show')) {
+        location.reload();
+    }
+}, 30000);
+</script>
+{% endblock %}

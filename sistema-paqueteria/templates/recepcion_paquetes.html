@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recepción de Paquetes - Sistema de Paquetería</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .reception-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .tracking-input {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 2px;
+            border: 3px solid #007bff;
+            background-color: #f8f9fa;
+        }
+        
+        .tracking-input:focus {
+            border-color: #0056b3;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+            background-color: #fff;
+        }
+        
+        .client-info-card {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border: 2px solid #2196f3;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .client-info-card.show {
+            display: block;
+            animation: slideIn 0.3s ease-in-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .peso-input {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid #28a745;
+        }
+        
+        .peso-input:focus {
+            border-color: #1e7e34;
+            box-shadow: 0 0 8px rgba(40, 167, 69, 0.3);
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+            animation: successPulse 0.5s ease-in-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(0.95); opacity: 0; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .btn-register {
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .quick-actions {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .status-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2000;
+            display: none;
+        }
+        
+        .spinner-border-lg {
+            width: 4rem;
+            height: 4rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-box"></i> Sistema de Paquetería
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('dashboard') }}">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a class="nav-link" href="{{ url_for('listar_paquetes') }}">
+                    <i class="fas fa-list"></i> Paquetes
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Indicador de Estado -->
+    <div class="status-indicator" id="statusIndicator">
+        <div class="text-center">
+            <div class="spinner-border spinner-border-lg text-primary" role="status">
+                <span class="visually-hidden">Procesando...</span>
+            </div>
+            <div class="mt-2">
+                <strong>Procesando paquete...</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="quick-actions">
+        <button class="btn btn-info btn-sm me-2" onclick="window.print()" id="printBtn" style="display: none;">
+            <i class="fas fa-print"></i> Imprimir Etiqueta
+        </button>
+        <button class="btn btn-success btn-sm" onclick="resetForm()">
+            <i class="fas fa-plus"></i> Nuevo Paquete
+        </button>
+    </div>
+
+    <div class="container reception-container">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h1 class="display-4 text-primary">
+                <i class="fas fa-shipping-fast"></i> Recepción de Paquetes
+            </h1>
+            <p class="lead text-muted">Flujo ágil para registro rápido de paquetes</p>
+        </div>
+
+        <!-- Información del Lote Actual -->
+        <div class="card shadow-sm mb-4" id="loteInfo">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-archive"></i> Lote de Recepción Actual
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if lote_actual %}
+                <div class="row">
+                    <div class="col-md-2">
+                        <strong>Número de Lote:</strong><br>
+                        <span class="badge bg-primary fs-6">{{ lote_actual.numero_lote }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Número de Guía:</strong><br>
+                        <span class="badge bg-success fs-6">{{ lote_actual.numero_guia }}</span>
+                    </div>
+                    <div class="col-md-2">
+                        <strong>Total Paquetes:</strong><br>
+                        <span class="text-success fs-5" id="totalPaquetes">{{ lote_actual.total_paquetes }}</span>
+                    </div>
+                    <div class="col-md-2">
+                        <strong>Total Libras:</strong><br>
+                        <span class="text-warning fs-5" id="totalLibras">{{ "%.2f"|format(lote_actual.total_libras) }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Total Precio:</strong><br>
+                        <span class="text-info fs-5" id="totalPrecio">${{ "%.2f"|format(lote_actual.total_precio) }}</span>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> Abierto: {{ lote_actual.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{{ url_for('ver_lote', lote_id=lote_actual.id) }}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-eye"></i> Ver Detalles
+                        </a>
+                        <button class="btn btn-outline-warning btn-sm" id="btnCerrarLote" data-lote-id="{{ lote_actual.id }}">
+                            <i class="fas fa-lock"></i> Cerrar Lote
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center">
+                    <div class="alert alert-warning mb-3">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>¡Atención!</strong> No hay lote de recepción abierto. 
+                        Debe crear un lote antes de procesar paquetes.
+                    </div>
+                    <a href="{{ url_for('nuevo_lote') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle"></i> Crear Lote de Recepción
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Mensaje de Éxito -->
+        <div class="success-message" id="successMessage">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3" style="font-size: 2rem;"></i>
+                <div>
+                    <h5 class="mb-1 text-success">¡Paquete Registrado Exitosamente!</h5>
+                    <p class="mb-0" id="successDetails"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario de Recepción -->
+        <form id="receptionForm" class="needs-validation" novalidate {% if not lote_actual %}style="display: none;"{% endif %}>
+            <!-- Paso 1: Número de Tracking -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-barcode"></i> Paso 1: Número de Tracking
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="numero_seguimiento" class="form-label">
+                            <strong>Escanear o Ingresar Tracking:</strong>
+                        </label>
+                        <input type="text" 
+                               class="form-control tracking-input" 
+                               id="numero_seguimiento" 
+                               name="numero_seguimiento" 
+                               placeholder="ABC123DEF456" 
+                               required 
+                               autocomplete="off"
+                               autofocus
+                               pattern="[A-Za-z0-9]+"
+                               title="Solo letras y números">
+                        <div class="form-text">
+                            <i class="fas fa-info-circle"></i> 
+                            Escanee el código de barras o ingrese letras y números. Presione <strong>Enter</strong> para continuar
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 2: Selección de Cliente -->
+            <div class="card shadow-sm mb-4" id="clientStep" style="display: none;">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user"></i> Paso 2: Seleccionar Cliente
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="cliente_id" class="form-label">
+                            <strong>Cliente:</strong>
+                        </label>
+                        <select class="form-select" id="cliente_id" name="cliente_id" required>
+                            <option value="">Seleccionar cliente...</option>
+                            {% for cliente in clientes %}
+                            <option value="{{ cliente.id }}">
+                                {{ cliente.codigo_cliente }} - {{ cliente.nombre }} {{ cliente.apellidos }} ({{ cliente.cedula }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Información del Cliente Autocompletada -->
+                    <div class="client-info-card" id="clientInfo">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-user"></i> Información Personal</h6>
+                                <p><strong>Código:</strong> <span id="clientCode"></span></p>
+                                <p><strong>Nombre:</strong> <span id="clientName"></span></p>
+                                <p><strong>Cédula:</strong> <span id="clientCedula"></span></p>
+                                <p><strong>Email:</strong> <span id="clientEmail"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-map-marker-alt"></i> Ubicación</h6>
+                                <p><strong>Provincia:</strong> <span id="clientProvincia"></span></p>
+                                <p><strong>Cantón:</strong> <span id="clientCanton"></span></p>
+                                <p><strong>Distrito:</strong> <span id="clientDistrito"></span></p>
+                                <p><strong>Teléfono:</strong> <span id="clientTelefono"></span></p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <h6><i class="fas fa-home"></i> Dirección Completa</h6>
+                                <p id="clientDireccion" class="text-muted"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 3: Peso del Paquete -->
+            <div class="card shadow-sm mb-4" id="weightStep" style="display: none;">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-weight"></i> Paso 3: Peso del Paquete
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="peso_libras" class="form-label">
+                                <strong>Peso (libras):</strong>
+                            </label>
+                            <input type="number" 
+                                   class="form-control peso-input" 
+                                   id="peso_libras" 
+                                   name="peso_libras" 
+                                   step="0.01" 
+                                   min="0.01" 
+                                   placeholder="0.00" 
+                                   required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="tipo_libra" class="form-label">
+                                <strong>Tipo de Libra:</strong>
+                            </label>
+                            <select class="form-select" id="tipo_libra" name="tipo_libra">
+                                <option value="regular">Regular ($7.00)</option>
+                                <option value="salud">Salud ($7.50)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="precio_calculado" class="form-label">
+                                <strong>Precio Total:</strong>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="precio_calculado" 
+                                   readonly 
+                                   placeholder="$0.00"
+                                   style="font-size: 1.2rem; font-weight: bold; color: #28a745;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón de Procesamiento -->
+            <div class="text-center" id="submitSection" style="display: none;">
+                <button type="submit" class="btn btn-success btn-register">
+                    <i class="fas fa-cogs"></i> Procesar
+                </button>
+                <div class="form-text mt-2">
+                    <i class="fas fa-keyboard"></i> Presione <strong>Enter</strong> o haga clic para procesar
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPaqueteId = null;
+
+        // Auto-focus en tracking al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('numero_seguimiento').focus();
+        });
+
+        // Evento cuando se ingresa el tracking
+        document.getElementById('numero_seguimiento').addEventListener('input', function() {
+            const tracking = this.value.trim();
+            // Solo permitir letras y números
+            this.value = this.value.replace(/[^A-Za-z0-9]/g, '');
+            
+            if (tracking.length >= 3) {
+                showStep('clientStep');
+            } else {
+                hideSteps(['clientStep', 'weightStep', 'submitSection']);
+            }
+        });
+
+        // Evento Enter en tracking
+        document.getElementById('numero_seguimiento').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const tracking = this.value.trim();
+                if (tracking.length >= 3) {
+                    showStep('clientStep');
+                    document.getElementById('cliente_id').focus();
+                } else {
+                    alert('Ingrese al menos 3 caracteres para el tracking');
+                }
+            }
+        });
+
+        // Evento cuando se selecciona un cliente
+        document.getElementById('cliente_id').addEventListener('change', function() {
+            const clienteId = this.value;
+            if (clienteId) {
+                loadClientInfo(clienteId);
+                showStep('weightStep');
+                document.getElementById('peso_libras').focus();
+            } else {
+                hideSteps(['weightStep', 'submitSection']);
+                document.getElementById('clientInfo').classList.remove('show');
+            }
+        });
+
+        // Evento Enter en selección de cliente
+        document.getElementById('cliente_id').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (this.value) {
+                    showStep('weightStep');
+                    document.getElementById('peso_libras').focus();
+                }
+            }
+        });
+
+        // Evento para calcular precio automáticamente
+        document.getElementById('peso_libras').addEventListener('input', calculatePrice);
+        document.getElementById('tipo_libra').addEventListener('change', calculatePrice);
+
+        // Mostrar botón de submit cuando se ingrese peso
+        document.getElementById('peso_libras').addEventListener('input', function() {
+            const peso = parseFloat(this.value);
+            if (peso > 0) {
+                showStep('submitSection');
+            } else {
+                hideSteps(['submitSection']);
+            }
+        });
+
+        // Evento Enter en campo de peso - procesar automáticamente
+        document.getElementById('peso_libras').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const peso = parseFloat(this.value);
+                if (peso > 0) {
+                    // Auto-procesar el paquete
+                    document.getElementById('receptionForm').dispatchEvent(new Event('submit'));
+                } else {
+                    alert('Ingrese un peso válido mayor a 0');
+                }
+            }
+        });
+
+        // Función para mostrar pasos
+        function showStep(stepId) {
+            document.getElementById(stepId).style.display = 'block';
+            document.getElementById(stepId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Función para ocultar pasos
+        function hideSteps(stepIds) {
+            stepIds.forEach(stepId => {
+                document.getElementById(stepId).style.display = 'none';
+            });
+        }
+
+        // Cargar información del cliente
+        async function loadClientInfo(clienteId) {
+            try {
+                const response = await fetch(`/api/cliente/${clienteId}`);
+                const cliente = await response.json();
+                
+                document.getElementById('clientCode').textContent = cliente.codigo_cliente;
+                document.getElementById('clientName').textContent = `${cliente.nombre} ${cliente.apellidos}`;
+                document.getElementById('clientCedula').textContent = cliente.cedula;
+                document.getElementById('clientEmail').textContent = cliente.email;
+                document.getElementById('clientProvincia').textContent = cliente.provincia;
+                document.getElementById('clientCanton').textContent = cliente.canton;
+                document.getElementById('clientDistrito').textContent = cliente.distrito;
+                document.getElementById('clientTelefono').textContent = cliente.telefono_principal;
+                document.getElementById('clientDireccion').textContent = cliente.direccion_exacta;
+                
+                document.getElementById('clientInfo').classList.add('show');
+            } catch (error) {
+                console.error('Error al cargar información del cliente:', error);
+            }
+        }
+
+        // Calcular precio automáticamente
+        function calculatePrice() {
+            const peso = parseFloat(document.getElementById('peso_libras').value) || 0;
+            const tipo = document.getElementById('tipo_libra').value;
+            const precioPorLibra = tipo === 'salud' ? 7.5 : 7.0;
+            const precioTotal = peso * precioPorLibra;
+            
+            document.getElementById('precio_calculado').value = `$${precioTotal.toFixed(2)}`;
+        }
+
+        // Envío del formulario
+        document.getElementById('receptionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            // Mostrar indicador de procesamiento
+            document.getElementById('statusIndicator').style.display = 'block';
+            
+            try {
+                const response = await fetch('/recepcion-paquetes', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                // Ocultar indicador
+                document.getElementById('statusIndicator').style.display = 'none';
+                
+                if (result.success) {
+                    // Mostrar mensaje de éxito con información del lote
+                    document.getElementById('successDetails').innerHTML = `
+                        <strong>Tracking:</strong> ${result.tracking} | 
+                        <strong>Cliente:</strong> ${result.cliente} | 
+                        <strong>Precio:</strong> ${result.precio} | 
+                        <strong>Lote:</strong> ${result.lote.numero}
+                    `;
+                    document.getElementById('successMessage').classList.add('show');
+                    
+                    // Actualizar totales del lote en la interfaz
+                    if (result.lote) {
+                        updateLoteTotals(result.lote);
+                    }
+                    
+                    // Guardar ID del paquete para imprimir
+                    currentPaqueteId = result.paquete_id;
+                    document.getElementById('printBtn').style.display = 'inline-block';
+                    
+                    // Auto-imprimir etiqueta inmediatamente
+                    printLabel();
+                    
+                    // Preparar para siguiente paquete después de 1.5 segundos
+                    setTimeout(() => {
+                        resetForm();
+                    }, 1500);
+                    
+                } else {
+                    // Manejar diferentes tipos de errores
+                    if (result.action === 'create_batch') {
+                        // Error: No hay lote abierto
+                        if (confirm(`${result.message}\n\n¿Desea crear un nuevo lote de recepción ahora?`)) {
+                            window.location.href = '/lote/nuevo';
+                        }
+                    } else {
+                        alert(`Error: ${result.message}`);
+                        // Enfocar en el campo apropiado según el error
+                        if (result.message.includes('tracking')) {
+                            document.getElementById('numero_seguimiento').focus();
+                        }
+                    }
+                }
+            } catch (error) {
+                document.getElementById('statusIndicator').style.display = 'none';
+                alert('Error de conexión. Intente nuevamente.');
+                console.error('Error:', error);
+            }
+        });
+
+        // Función para imprimir etiqueta directamente
+        function printLabel() {
+            if (currentPaqueteId) {
+                // Abrir etiqueta en ventana pequeña que se auto-imprime y se cierra
+                const printWindow = window.open(
+                    `/generar_etiqueta/${currentPaqueteId}`, 
+                    'printLabel', 
+                    'width=400,height=300,scrollbars=no,resizable=no'
+                );
+                
+                // Enfocar la ventana de impresión
+                if (printWindow) {
+                    printWindow.focus();
+                }
+            }
+        }
+
+        // Función para resetear el formulario
+        function resetForm() {
+            document.getElementById('receptionForm').reset();
+            document.getElementById('successMessage').classList.remove('show');
+            document.getElementById('clientInfo').classList.remove('show');
+            document.getElementById('printBtn').style.display = 'none';
+            
+            hideSteps(['clientStep', 'weightStep', 'submitSection']);
+            
+            document.getElementById('numero_seguimiento').focus();
+            currentPaqueteId = null;
+        }
+
+        // Función para actualizar totales del lote en la interfaz
+        function updateLoteTotals(loteData) {
+            const totalPaquetesEl = document.getElementById('totalPaquetes');
+            const totalLibrasEl = document.getElementById('totalLibras');
+            const totalPrecioEl = document.getElementById('totalPrecio');
+            
+            if (totalPaquetesEl) totalPaquetesEl.textContent = loteData.total_paquetes;
+            if (totalLibrasEl) totalLibrasEl.textContent = loteData.total_libras;
+            if (totalPrecioEl) totalPrecioEl.textContent = loteData.total_precio;
+        }
+
+        // Función para cerrar lote
+        async function cerrarLote(loteId) {
+            if (!confirm('¿Está seguro de que desea cerrar este lote? Esta acción no se puede deshacer fácilmente.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/lote/${loteId}/cerrar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(`Lote cerrado exitosamente!\n\nTotales finales:\n• Paquetes: ${result.totales.paquetes}\n• Libras: ${result.totales.libras}\n• Precio: ${result.totales.precio}`);
+                    
+                    // Recargar la página para mostrar el nuevo estado
+                    window.location.reload();
+                } else {
+                    alert(`Error al cerrar lote: ${result.message}`);
+                }
+            } catch (error) {
+                alert('Error de conexión al cerrar lote');
+                console.error('Error:', error);
+            }
+        }
+
+        // Event listener para el botón de cerrar lote
+        document.addEventListener('DOMContentLoaded', function() {
+            const btnCerrarLote = document.getElementById('btnCerrarLote');
+            if (btnCerrarLote) {
+                btnCerrarLote.addEventListener('click', function() {
+                    const loteId = this.getAttribute('data-lote-id');
+                    cerrarLote(loteId);
+                });
+            }
+        });
+
+        // Atajos de teclado
+        document.addEventListener('keydown', function(e) {
+            // F5 para nuevo paquete
+            if (e.key === 'F5') {
+                e.preventDefault();
+                resetForm();
+            }
+            
+            // Ctrl+P para imprimir
+            if (e.ctrlKey && e.key === 'p' && currentPaqueteId) {
+                e.preventDefault();
+                printLabel();
+            }
+            
+            // Ctrl+L para cerrar lote
+            if (e.ctrlKey && e.key === 'l') {
+                e.preventDefault();
+                const btnCerrarLote = document.getElementById('btnCerrarLote');
+                if (btnCerrarLote) {
+                    btnCerrarLote.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

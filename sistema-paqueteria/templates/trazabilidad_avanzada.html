@@ -1,0 +1,429 @@
+{% extends "base.html" %}
+
+{% block title %}Trazabilidad - {{ paquete.numero_seguimiento }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header con información principal -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-2">
+                                <h3 class="mb-0 me-3">
+                                    <i class="fas fa-route text-primary"></i> Trazabilidad del Paquete
+                                </h3>
+                                <span class="badge bg-primary fs-6">{{ estado_actual }}</span>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Tracking Number:</strong> 
+                                        <span class="text-primary">{{ paquete.numero_seguimiento }}</span>
+                                    </p>
+                                    <p class="mb-1"><strong>Warehouse:</strong> {{ paquete.warehouse_code }}</p>
+                                    <p class="mb-0"><strong>Cliente:</strong> {{ paquete.cliente.codigo_cliente }} / {{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    {% if paquete.sucursal_entrega %}
+                                    <p class="mb-1"><strong>Sucursal:</strong> {{ paquete.sucursal_entrega.nombre }}</p>
+                                    {% else %}
+                                    <p class="mb-1"><strong>Entrega:</strong> Domicilio</p>
+                                    {% endif %}
+                                    <p class="mb-1"><strong>Peso:</strong> {{ paquete.peso_libras }} lbs</p>
+                                    <p class="mb-0"><strong>Valor:</strong> ₡{{ "%.2f"|format(paquete.precio_total) }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="progress mb-2" style="height: 10px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ porcentaje_progreso }}%" 
+                                     aria-valuenow="{{ porcentaje_progreso }}" aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ "%.0f"|format(porcentaje_progreso) }}% Completado</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de progreso visual (stepper) -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="stepper-wrapper">
+                        {% for estado in estados_progreso %}
+                        <div class="stepper-item {% if estado.completado %}completed{% endif %}">
+                            <div class="step-counter">
+                                {% if estado.completado %}
+                                <i class="fas fa-check"></i>
+                                {% else %}
+                                <i class="{{ estado.icono }}"></i>
+                                {% endif %}
+                            </div>
+                            <div class="step-name">{{ estado.nombre }}</div>
+                            {% if estado.fecha %}
+                            <div class="step-date">{{ estado.fecha.strftime('%d/%m/%Y %H:%M') }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalles del paquete -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> DETALLE
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Recibido:</strong></td>
+                                    <td>{{ paquete.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Entregado:</strong></td>
+                                    <td>
+                                        {% if paquete.fecha_entregado %}
+                                        {{ paquete.fecha_entregado.strftime('%d/%m/%Y %H:%M') }}
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Descripción:</strong></td>
+                                    <td>{{ paquete.descripcion }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Peso (lbs):</strong></td>
+                                    <td>{{ paquete.peso_libras }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Guía:</strong></td>
+                                    <td>
+                                        {% if paquete.lote and paquete.lote.numero_lote %}
+                                        <a href="#" class="text-primary">{{ paquete.lote.numero_lote }}</a>
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Recibo No.:</strong></td>
+                                    <td>
+                                        {% if paquete.recibo_numero %}
+                                        {{ paquete.recibo_numero }}
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Costo por Peso:</strong></td>
+                                    <td>₡{{ "%.2f"|format(paquete.precio_por_libra) }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Costo Total:</strong></td>
+                                    <td class="text-primary"><strong>₡{{ "%.2f"|format(paquete.precio_total) }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user"></i> Información del Cliente
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nombre:</strong><br>{{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}</p>
+                    <p><strong>Código:</strong><br>{{ paquete.cliente.codigo_cliente }}</p>
+                    <p><strong>Teléfono:</strong><br>
+                        <a href="tel:{{ paquete.cliente.telefono_principal }}" class="text-primary">
+                            <i class="fas fa-phone"></i> {{ paquete.cliente.telefono_principal }}
+                        </a>
+                    </p>
+                    <p><strong>Dirección:</strong><br>
+                        {{ paquete.cliente.direccion_exacta }}<br>
+                        {{ paquete.cliente.distrito }}, {{ paquete.cliente.canton }}<br>
+                        {{ paquete.cliente.provincia }}
+                    </p>
+                    <p><strong>Tipo de Entrega:</strong><br>
+                        <span class="badge bg-info">
+                            {% if paquete.cliente.tipo_entrega == 'domicilio' %}
+                            Entrega a Domicilio
+                            {% else %}
+                            Retiro en Sucursal
+                            {% endif %}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Acciones disponibles -->
+            {% if session.rol in ['mensajero', 'agente_sucursal'] and paquete.estado in ['en_camino', 'en_sucursal', 'listo_entrega'] %}
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-hand-holding-usd"></i> Acciones de Entrega
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <button class="btn btn-success btn-lg w-100" 
+                            onclick="mostrarFormularioEntrega({{ paquete.id }}, '{{ paquete.numero_seguimiento }}', {{ paquete.precio_total }})">
+                        <i class="fas fa-hand-holding-usd"></i> Procesar Entrega
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Recibo generado -->
+            {% if paquete.recibos_cobro %}
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-receipt"></i> Recibo de Cobro
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for recibo in paquete.recibos_cobro %}
+                    <p><strong>Número:</strong> {{ recibo.numero_recibo }}</p>
+                    <p><strong>Método:</strong> {{ recibo.metodo_pago.title() }}</p>
+                    <p><strong>Monto:</strong> ₡{{ "%.2f"|format(recibo.monto_cobrado) }}</p>
+                    <p><strong>Fecha:</strong> {{ recibo.fecha_cobro.strftime('%d/%m/%Y %H:%M') }}</p>
+                    <a href="{{ url_for('ver_recibo', recibo_id=recibo.id) }}" class="btn btn-info btn-sm w-100">
+                        <i class="fas fa-eye"></i> Ver Recibo
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.stepper-wrapper {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+    position: relative;
+}
+
+.stepper-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: 50px;
+    right: 50px;
+    height: 2px;
+    background: #e0e0e0;
+    z-index: 1;
+}
+
+.stepper-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    z-index: 2;
+}
+
+.step-counter {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    border: 3px solid #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+    color: #999;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.stepper-item.completed .step-counter {
+    background: #28a745;
+    border-color: #28a745;
+    color: white;
+}
+
+.step-name {
+    text-align: center;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.step-date {
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+}
+
+.stepper-item.completed .step-name {
+    color: #28a745;
+}
+
+.stepper-item.completed .step-date {
+    color: #28a745;
+}
+
+@media (max-width: 768px) {
+    .stepper-wrapper {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .stepper-wrapper::before {
+        display: none;
+    }
+    
+    .stepper-item {
+        margin-bottom: 20px;
+    }
+}
+</style>
+
+<!-- Modal para procesar entrega (reutilizado del dashboard) -->
+<div class="modal fade" id="modalEntrega" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-hand-holding-usd"></i> Procesar Entrega
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEntrega" method="POST">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-box"></i> Información del Paquete</h6>
+                            <p><strong>Tracking:</strong> <span id="entregaTracking"></span></p>
+                            <p><strong>Monto a Cobrar:</strong> ₡<span id="entregaMonto"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-credit-card"></i> Método de Pago</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="metodo_pago" id="efectivo" value="efectivo" checked>
+                                <label class="form-check-label" for="efectivo">
+                                    <i class="fas fa-money-bill-wave"></i> Efectivo
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="metodo_pago" id="sinpe" value="sinpe">
+                                <label class="form-check-label" for="sinpe">
+                                    <i class="fas fa-mobile-alt"></i> Sinpe Móvil
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="metodo_pago" id="transferencia" value="transferencia">
+                                <label class="form-check-label" for="transferencia">
+                                    <i class="fas fa-university"></i> Transferencia
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="metodo_pago" id="datafono" value="datafono">
+                                <label class="form-check-label" for="datafono">
+                                    <i class="fas fa-credit-card"></i> Datafonó
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3" id="comprobanteDiv" style="display: none;">
+                        <div class="col-12">
+                            <label for="numero_comprobante" class="form-label">
+                                <i class="fas fa-receipt"></i> Número de Comprobante *
+                            </label>
+                            <input type="text" class="form-control" name="numero_comprobante" id="numero_comprobante" 
+                                   placeholder="Ingrese el número de comprobante">
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <label for="notas_entrega" class="form-label">
+                                <i class="fas fa-sticky-note"></i> Notas de Entrega (Opcional)
+                            </label>
+                            <textarea class="form-control" name="notas_entrega" id="notas_entrega" rows="3" 
+                                      placeholder="Observaciones adicionales sobre la entrega..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Confirmar Entrega y Generar Recibo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mostrar formulario de entrega
+function mostrarFormularioEntrega(paqueteId, tracking, monto) {
+    document.getElementById('entregaTracking').textContent = tracking;
+    document.getElementById('entregaMonto').textContent = monto.toFixed(2);
+    document.getElementById('formEntrega').action = `/procesar_entrega/${paqueteId}`;
+    
+    // Resetear formulario
+    document.getElementById('efectivo').checked = true;
+    document.getElementById('numero_comprobante').value = '';
+    document.getElementById('notas_entrega').value = '';
+    document.getElementById('comprobanteDiv').style.display = 'none';
+    
+    new bootstrap.Modal(document.getElementById('modalEntrega')).show();
+}
+
+// Mostrar/ocultar campo de comprobante según método de pago
+document.querySelectorAll('input[name="metodo_pago"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const comprobanteDiv = document.getElementById('comprobanteDiv');
+        const comprobanteInput = document.getElementById('numero_comprobante');
+        
+        if (['sinpe', 'transferencia', 'datafono'].includes(this.value)) {
+            comprobanteDiv.style.display = 'block';
+            comprobanteInput.required = true;
+        } else {
+            comprobanteDiv.style.display = 'none';
+            comprobanteInput.required = false;
+            comprobanteInput.value = '';
+        }
+    });
+});
+</script>
+{% endblock %}

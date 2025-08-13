@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Paquete - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-box"></i> Registrar Nuevo Paquete
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="paqueteForm">
+                    
+                    <!-- Sección 1: Información del Cliente -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-user"></i> Información del Cliente</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label for="cliente_id" class="form-label">
+                                <i class="fas fa-user"></i> Seleccionar Cliente *
+                            </label>
+                            <select class="form-select" id="cliente_id" name="cliente_id" required>
+                                <option value="">Selecciona un cliente</option>
+                                {% for cliente in clientes %}
+                                <option value="{{ cliente.id }}" 
+                                        data-direccion="{{ cliente.direccion }}"
+                                        data-telefono="{{ cliente.telefono }}"
+                                        data-email="{{ cliente.email }}"
+                                        {% if request.args.get('cliente_id') == cliente.id|string %}selected{% endif %}>
+                                    {{ cliente.nombre }} {{ cliente.apellido }} - {{ cliente.email }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% if not clientes %}
+                            <div class="form-text text-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                No hay clientes registrados. 
+                                <a href="{{ url_for('nuevo_cliente') }}" class="text-decoration-none">Registra uno aquí</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="provincia" class="form-label">
+                                <i class="fas fa-map"></i> Provincia *
+                            </label>
+                            <input type="text" class="form-control" id="provincia" name="provincia" 
+                                   placeholder="Provincia de destino" required>
+                        </div>
+                    </div>
+
+                    <!-- Información autocompletada (oculta) -->
+                    <div id="cliente-info" class="row mb-4" style="display: none;">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> Información del Cliente Seleccionado:</h6>
+                                <p class="mb-1"><strong>Dirección:</strong> <span id="info-direccion"></span></p>
+                                <p class="mb-1"><strong>Teléfono:</strong> <span id="info-telefono"></span></p>
+                                <p class="mb-0"><em>Esta información se incluirá automáticamente en la etiqueta.</em></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- Sección 2: Detalles del Paquete -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-box"></i> Detalles del Paquete</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="descripcion" class="form-label">
+                                <i class="fas fa-info-circle"></i> Descripción del Paquete *
+                            </label>
+                            <input type="text" class="form-control" id="descripcion" name="descripcion" 
+                                   placeholder="Ej: Documentos, Electrónicos, Ropa, etc." required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="peso_libras" class="form-label">
+                                <i class="fas fa-weight"></i> Peso (Libras) *
+                            </label>
+                            <input type="number" step="0.1" min="0.1" class="form-control" 
+                                   id="peso_libras" name="peso_libras" placeholder="0.0" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="tipo_libra" class="form-label">
+                                <i class="fas fa-tags"></i> Tipo de Libra *
+                            </label>
+                            <select class="form-select" id="tipo_libra" name="tipo_libra" required>
+                                <option value="">Seleccionar tipo</option>
+                                <option value="regular">Regular ($7.00/lb)</option>
+                                <option value="salud">Salud ($7.50/lb)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sección 3: Tipo de Entrega y Precio -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-truck"></i> Entrega y Precio</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tipo_entrega" class="form-label">
+                                <i class="fas fa-shipping-fast"></i> Tipo de Entrega *
+                            </label>
+                            <select class="form-select" id="tipo_entrega" name="tipo_entrega" required>
+                                <option value="">Seleccionar tipo de entrega</option>
+                                <option value="express">Express (1-2 días)</option>
+                                <option value="standard">Standard (3-5 días)</option>
+                                <option value="economico">Económico (7-10 días)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-dollar-sign"></i> Precio Total
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="text" class="form-control" id="precio_total" 
+                                       placeholder="0.00" readonly style="background-color: #f8f9fa;">
+                                <span class="input-group-text">USD</span>
+                            </div>
+                            <div class="form-text">El precio se calcula automáticamente</div>
+                        </div>
+                    </div>
+
+                    <!-- Sección 4: Información Adicional -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-sticky-note"></i> Información Adicional</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="dimensiones" class="form-label">
+                                <i class="fas fa-ruler-combined"></i> Dimensiones (opcional)
+                            </label>
+                            <input type="text" class="form-control" id="dimensiones" name="dimensiones" 
+                                   placeholder="Ej: 30x20x15 cm">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="origen" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Origen (opcional)
+                            </label>
+                            <input type="text" class="form-control" id="origen" name="origen" 
+                                   placeholder="Ciudad, País de origen">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="notas" class="form-label">
+                                <i class="fas fa-sticky-note"></i> Notas Adicionales
+                            </label>
+                            <textarea class="form-control" id="notas" name="notas" rows="3" 
+                                      placeholder="Instrucciones especiales, observaciones, etc. (opcional)"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Información automática -->
+                    <div class="alert alert-success">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Información Automática:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Número de Tracking: Se generará automáticamente (formato: TRK-XXXXXXXX)</li>
+                            <li>Código Warehouse: Se generará automáticamente (formato: WH-XXXXXXXXXX)</li>
+                            <li>Estado inicial: RECIBIDO</li>
+                            <li>Se generará una etiqueta de 3x4 pulgadas para impresión</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('listar_paquetes') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success" {% if not clientes %}disabled{% endif %}>
+                            <i class="fas fa-save"></i> Registrar Paquete y Generar Etiqueta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Autocompletar información del cliente
+document.getElementById('cliente_id').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const clienteInfo = document.getElementById('cliente-info');
+    
+    if (selectedOption.value) {
+        // Mostrar información del cliente
+        document.getElementById('info-direccion').textContent = selectedOption.dataset.direccion;
+        document.getElementById('info-telefono').textContent = selectedOption.dataset.telefono;
+        clienteInfo.style.display = 'block';
+    } else {
+        clienteInfo.style.display = 'none';
+    }
+    
+    // Recalcular precio
+    calcularPrecio();
+});
+
+// Calcular precio automáticamente
+function calcularPrecio() {
+    const peso = parseFloat(document.getElementById('peso_libras').value) || 0;
+    const tipoLibra = document.getElementById('tipo_libra').value;
+    
+    let precioPorLibra = 0;
+    if (tipoLibra === 'regular') {
+        precioPorLibra = 7.0;
+    } else if (tipoLibra === 'salud') {
+        precioPorLibra = 7.5;
+    }
+    
+    const precioTotal = peso * precioPorLibra;
+    document.getElementById('precio_total').value = precioTotal.toFixed(2);
+}
+
+// Event listeners para recalcular precio
+document.getElementById('peso_libras').addEventListener('input', calcularPrecio);
+document.getElementById('tipo_libra').addEventListener('change', calcularPrecio);
+
+// Validación del formulario
+document.getElementById('paqueteForm').addEventListener('submit', function(e) {
+    const peso = parseFloat(document.getElementById('peso_libras').value);
+    const tipoLibra = document.getElementById('tipo_libra').value;
+    const tipoEntrega = document.getElementById('tipo_entrega').value;
+    const clienteId = document.getElementById('cliente_id').value;
+    const provincia = document.getElementById('provincia').value.trim();
+    
+    if (!clienteId) {
+        e.preventDefault();
+        alert('Por favor selecciona un cliente');
+        return false;
+    }
+    
+    if (peso <= 0) {
+        e.preventDefault();
+        alert('El peso debe ser mayor a 0 libras');
+        return false;
+    }
+    
+    if (!tipoLibra) {
+        e.preventDefault();
+        alert('Por favor selecciona el tipo de libra');
+        return false;
+    }
+    
+    if (!tipoEntrega) {
+        e.preventDefault();
+        alert('Por favor selecciona el tipo de entrega');
+        return false;
+    }
+    
+    if (!provincia) {
+        e.preventDefault();
+        alert('Por favor ingresa la provincia');
+        return false;
+    }
+    
+    // Confirmación antes de enviar
+    const precioTotal = document.getElementById('precio_total').value;
+    const confirmacion = confirm(`¿Confirmas el registro del paquete?\n\nPeso: ${peso} libras\nTipo: ${tipoLibra}\nPrecio Total: $${precioTotal} USD\n\nSe generará automáticamente la etiqueta de envío.`);
+    
+    if (!confirmacion) {
+        e.preventDefault();
+        return false;
+    }
+});
+
+// Inicializar cálculo si hay valores preestablecidos
+document.addEventListener('DOMContentLoaded', function() {
+    calcularPrecio();
+});
+</script>
+{% endblock %}

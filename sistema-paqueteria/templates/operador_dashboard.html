@@ -1,0 +1,519 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Operador - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-tasks"></i> Dashboard Operador</h2>
+            <div class="text-muted">
+                <i class="fas fa-user-tie"></i> {{ session.nombre_completo }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas del operador -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Paquetes Pendientes</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ paquetes_pendientes|default(0) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Entregas Hoy</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ entregas_hoy|default(0) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-shipping-fast fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            En Bodega</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ paquetes_bodega|default(0) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-warehouse fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Total Paquetes</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_paquetes|default(0) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-boxes fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones rápidas -->
+<div class="row mb-4">
+    <div class="col-md-2 mb-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                <h6>Nuevo Paquete</h6>
+                <a href="{{ url_for('recepcion_paquetes') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-plus"></i> Registrar
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-shipping-fast fa-2x mb-2"></i>
+                <h6>Entregas</h6>
+                <a href="{{ url_for('dashboard_entrega') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-truck"></i> Entregar
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-boxes fa-2x mb-2"></i>
+                <h6>Ver Paquetes</h6>
+                <a href="{{ url_for('listar_paquetes') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-list"></i> Gestionar
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card bg-warning text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-plus fa-2x mb-2"></i>
+                <h6>Nuevo Cliente</h6>
+                <a href="{{ url_for('nuevo_cliente') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-plus"></i> Registrar
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card bg-secondary text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h6>Ver Clientes</h6>
+                <a href="{{ url_for('listar_clientes') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-list"></i> Ver Lista
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-2 mb-3">
+        <div class="card bg-dark text-white h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-route fa-2x mb-2"></i>
+                <h6>Trazabilidad</h6>
+                <button class="btn btn-light btn-sm" onclick="buscarTrazabilidad()">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Panel de paquetes y entregas -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-boxes"></i> Paquetes Listos para Entrega
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if paquetes_entrega %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tracking</th>
+                                <th>Cliente</th>
+                                <th>Destino</th>
+                                <th>Estado</th>
+                                <th>Peso</th>
+                                <th>Valor</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for paquete in paquetes_entrega %}
+                            <tr>
+                                <td>
+                                    <strong class="text-primary">{{ paquete.numero_seguimiento }}</strong>
+                                    <br><small class="text-muted">{{ paquete.warehouse_code }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}</strong>
+                                    <br><small class="text-muted">{{ paquete.cliente.telefono_principal }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if paquete.cliente.tipo_entrega == 'domicilio' %}bg-info
+                                        {% else %}bg-secondary
+                                        {% endif %}">
+                                        {% if paquete.cliente.tipo_entrega == 'domicilio' %}
+                                            <i class="fas fa-home"></i> Domicilio
+                                        {% else %}
+                                            <i class="fas fa-store"></i> Sucursal
+                                        {% endif %}
+                                    </span>
+                                    <br><small class="text-muted">{{ paquete.cliente.provincia }}</small>
+                                </td>
+                                <td>
+                                    {% if paquete.estado == 'en_bodega' %}
+                                        <span class="badge bg-warning">En Bodega</span>
+                                    {% elif paquete.estado == 'en_camino' %}
+                                        <span class="badge bg-primary">En Camino</span>
+                                    {% elif paquete.estado == 'en_sucursal' %}
+                                        <span class="badge bg-info">En Sucursal</span>
+                                    {% elif paquete.estado == 'entregado' %}
+                                        <span class="badge bg-success">Entregado</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ paquete.estado.title() }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ paquete.peso_libras }} lbs</td>
+                                <td>${{ "%.2f"|format(paquete.precio_total) }}</td>
+                                <td>
+                                    {% if paquete.estado in ['en_bodega', 'en_sucursal'] %}
+                                    <button class="btn btn-success btn-sm" 
+                                            onclick="procesarEntrega('{{ paquete.numero_seguimiento }}', '{{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}')">
+                                        <i class="fas fa-shipping-fast"></i> Entregar
+                                    </button>
+                                    {% elif paquete.estado == 'entregado' %}
+                                    <button class="btn btn-outline-info btn-sm" 
+                                            onclick="verRecibo('{{ paquete.numero_seguimiento }}')">
+                                        <i class="fas fa-receipt"></i> Ver Recibo
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-outline-primary btn-sm" 
+                                            onclick="verTrazabilidad('{{ paquete.numero_seguimiento }}')">
+                                        <i class="fas fa-route"></i> Seguir
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('dashboard_entrega') }}" class="btn btn-primary">
+                        <i class="fas fa-truck"></i> Dashboard de Entregas Completo
+                    </a>
+                    <a href="{{ url_for('listar_paquetes') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-list"></i> Ver Todos los Paquetes
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-truck fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No hay paquetes listos para entrega</h5>
+                    <p class="text-muted">Los paquetes aparecerán aquí cuando estén listos para entregar</p>
+                    <a href="{{ url_for('recepcion_paquetes') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Registrar Paquetes
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Resumen de Entregas</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-warning">En Bodega</span>
+                        <strong>{{ paquetes_bodega|default(0) }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary">En Camino</span>
+                        <strong>{{ paquetes_camino|default(0) }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-info">En Sucursal</span>
+                        <strong>{{ paquetes_sucursal|default(0) }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-success">Entregados Hoy</span>
+                        <strong>{{ entregas_hoy|default(0) }}</strong>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <h6 class="text-muted">Búsqueda Rápida</h6>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="busquedaRapida" 
+                               placeholder="Número de tracking...">
+                        <button class="btn btn-outline-primary" onclick="buscarPaquete()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-success btn-sm" onclick="mostrarPendientesEntrega()">
+                        <i class="fas fa-clock"></i> Ver Pendientes
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="mostrarEntregasHoy()">
+                        <i class="fas fa-calendar-day"></i> Entregas de Hoy
+                    </button>
+                    <button class="btn btn-outline-warning btn-sm" onclick="generarReporteEntregas()">
+                        <i class="fas fa-file-pdf"></i> Reporte
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actividad reciente -->
+        <div class="card shadow mt-3">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-history"></i> Actividad Reciente</h6>
+            </div>
+            <div class="card-body">
+                {% if paquetes_recientes %}
+                {% for paquete in paquetes_recientes[:5] %}
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
+                    <div>
+                        <strong class="text-primary">{{ paquete.numero_seguimiento }}</strong>
+                        <br><small class="text-muted">{{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge 
+                            {% if paquete.estado == 'en_bodega' %}bg-warning
+                            {% elif paquete.estado == 'en_camino' %}bg-primary
+                            {% elif paquete.estado == 'entregado' %}bg-success
+                            {% else %}bg-secondary
+                            {% endif %}">
+                            {{ paquete.estado.replace('_', ' ').title() }}
+                        </span>
+                        <br><small class="text-muted">{{ paquete.fecha_registro.strftime('%d/%m') }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center">No hay actividad reciente</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Funciones para el dashboard del operador
+function buscarTrazabilidad() {
+    const tracking = prompt('Ingrese el número de tracking del paquete:');
+    if (tracking) {
+        window.open(`/trazabilidad_avanzada/${tracking}`, '_blank');
+    }
+}
+
+function procesarEntrega(tracking, cliente) {
+    if (confirm(`¿Procesar entrega del paquete ${tracking} para ${cliente}?`)) {
+        window.location.href = `/dashboard_entrega?tracking=${tracking}`;
+    }
+}
+
+function verRecibo(tracking) {
+    // Buscar el recibo por tracking
+    window.open(`/buscar_recibo?tracking=${tracking}`, '_blank');
+}
+
+function verTrazabilidad(tracking) {
+    window.open(`/trazabilidad_avanzada/${tracking}`, '_blank');
+}
+
+function buscarPaquete() {
+    const tracking = document.getElementById('busquedaRapida').value.trim();
+    if (tracking) {
+        window.open(`/trazabilidad_avanzada/${tracking}`, '_blank');
+    } else {
+        alert('Por favor, ingrese un número de tracking');
+    }
+}
+
+function mostrarPendientesEntrega() {
+    window.location.href = '/listar_paquetes?estado=pendiente_entrega';
+}
+
+function mostrarEntregasHoy() {
+    const hoy = new Date().toISOString().split('T')[0];
+    window.location.href = `/admin_recibos?fecha=${hoy}`;
+}
+
+function generarReporteEntregas() {
+    const fecha = prompt('Ingrese la fecha para el reporte (YYYY-MM-DD) o deje vacío para hoy:');
+    const fechaReporte = fecha || new Date().toISOString().split('T')[0];
+    window.open(`/reporte_entregas?fecha=${fechaReporte}`, '_blank');
+}
+
+// Búsqueda rápida con Enter
+document.addEventListener('DOMContentLoaded', function() {
+    const busquedaInput = document.getElementById('busquedaRapida');
+    if (busquedaInput) {
+        busquedaInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                buscarPaquete();
+            }
+        });
+    }
+});
+
+// Auto-refresh cada 60 segundos para el dashboard del operador
+setInterval(function() {
+    // Solo actualizar si no hay modales abiertos
+    if (!document.querySelector('.modal.show')) {
+        location.reload();
+    }
+}, 60000);
+</script>
+
+<style>
+.border-left-primary {
+    border-left: 4px solid #007bff !important;
+}
+
+.border-left-success {
+    border-left: 4px solid #28a745 !important;
+}
+
+.border-left-info {
+    border-left: 4px solid #17a2b8 !important;
+}
+
+.border-left-warning {
+    border-left: 4px solid #ffc107 !important;
+}
+
+.card {
+    transition: all 0.3s ease-in-out;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+</style>
+
+<!-- Consulta rápida -->
+<div class="row mt-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-search"></i> Consulta Rápida de Paquete
+                </h6>
+            </div>
+            <div class="card-body">
+                <form id="consultarForm">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="numeroSeguimiento" 
+                               placeholder="Ingresa el número de seguimiento" required>
+                        <button class="btn btn-info" type="submit">
+                            <i class="fas fa-search"></i> Consultar
+                        </button>
+                    </div>
+                </form>
+                <div id="resultadoConsulta" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('consultarForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const numeroSeguimiento = document.getElementById('numeroSeguimiento').value;
+    const resultadoDiv = document.getElementById('resultadoConsulta');
+    
+    if (!numeroSeguimiento) {
+        resultadoDiv.innerHTML = '<div class="alert alert-warning">Por favor ingresa un número de seguimiento</div>';
+        return;
+    }
+    
+    fetch(`/api/paquetes/estado/${numeroSeguimiento}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                resultadoDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+            } else {
+                let estadoClass = 'primary';
+                if (data.estado === 'EN_PROCESAMIENTO') estadoClass = 'warning';
+                if (data.estado === 'DESPACHADO') estadoClass = 'success';
+                
+                resultadoDiv.innerHTML = `
+                    <div class="alert alert-info">
+                        <h6><strong>Paquete:</strong> ${data.numero_seguimiento}</h6>
+                        <p><strong>Estado:</strong> <span class="badge bg-${estadoClass}">${data.estado}</span></p>
+                        <p><strong>Cliente:</strong> ${data.cliente}</p>
+                        <p><strong>Descripción:</strong> ${data.descripcion}</p>
+                        <p><strong>Registrado:</strong> ${data.fecha_registro}</p>
+                        ${data.fecha_procesamiento ? `<p><strong>Procesado:</strong> ${data.fecha_procesamiento}</p>` : ''}
+                        ${data.fecha_despacho ? `<p><strong>Despachado:</strong> ${data.fecha_despacho}</p>` : ''}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            resultadoDiv.innerHTML = '<div class="alert alert-danger">Error al consultar el paquete</div>';
+        });
+});
+</script>
+{% endblock %}

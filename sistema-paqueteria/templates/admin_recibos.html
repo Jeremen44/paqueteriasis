@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Administrativo de Recibos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-receipt text-success"></i> 
+                    Panel Administrativo de Recibos
+                </h2>
+                <div class="text-muted">
+                    <i class="fas fa-shield-alt"></i> Control de Cobros y Auditoría
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas generales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3>{{ total_recibos }}</h3>
+                            <p class="mb-0">Total Recibos</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-receipt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3>₡{{ "%.2f"|format(monto_total) }}</h3>
+                            <p class="mb-0">Monto Total</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-dollar-sign fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3>{{ recibos|selectattr("metodo_pago", "equalto", "efectivo")|list|length }}</h3>
+                            <p class="mb-0">Efectivo</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-money-bill-wave fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3>{{ (recibos|selectattr("metodo_pago", "in", ["sinpe", "transferencia", "datafono"])|list|length) }}</h3>
+                            <p class="mb-0">Digitales</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-credit-card fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros de búsqueda -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter"></i> Filtros de Búsqueda
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="fecha_desde" class="form-label">Fecha Desde</label>
+                            <input type="date" class="form-control" name="fecha_desde" id="fecha_desde" 
+                                   value="{{ request.args.get('fecha_desde', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="fecha_hasta" class="form-label">Fecha Hasta</label>
+                            <input type="date" class="form-control" name="fecha_hasta" id="fecha_hasta" 
+                                   value="{{ request.args.get('fecha_hasta', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="metodo_pago" class="form-label">Método de Pago</label>
+                            <select class="form-select" name="metodo_pago" id="metodo_pago">
+                                <option value="">Todos</option>
+                                <option value="efectivo" {{ 'selected' if request.args.get('metodo_pago') == 'efectivo' }}>Efectivo</option>
+                                <option value="sinpe" {{ 'selected' if request.args.get('metodo_pago') == 'sinpe' }}>Sinpe Móvil</option>
+                                <option value="transferencia" {{ 'selected' if request.args.get('metodo_pago') == 'transferencia' }}>Transferencia</option>
+                                <option value="datafono" {{ 'selected' if request.args.get('metodo_pago') == 'datafono' }}>Datafonó</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="usuario_entrega" class="form-label">Agente de Entrega</label>
+                            <select class="form-select" name="usuario_entrega" id="usuario_entrega">
+                                <option value="">Todos</option>
+                                {% for usuario in usuarios_entrega %}
+                                <option value="{{ usuario.id }}" {{ 'selected' if request.args.get('usuario_entrega') == usuario.id|string }}>
+                                    {{ usuario.nombre }} {{ usuario.apellido }} ({{ usuario.rol.title() }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                            <a href="{{ url_for('admin_recibos') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Limpiar
+                            </a>
+                            <button type="button" class="btn btn-success" onclick="exportarExcel()">
+                                <i class="fas fa-file-excel"></i> Exportar Excel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de recibos -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Recibos de Cobro Registrados
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recibos %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="tablaRecibos">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Fecha/Hora</th>
+                                    <th>Paquete</th>
+                                    <th>Cliente</th>
+                                    <th>Método</th>
+                                    <th>Comprobante</th>
+                                    <th>Monto</th>
+                                    <th>Agente</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for recibo in recibos %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ recibo.numero_recibo }}</strong><br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-shield-alt"></i> 
+                                            {{ "Verificado" if recibo.verificar_integridad() else "Modificado" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {{ recibo.fecha_cobro.strftime('%d/%m/%Y') }}<br>
+                                        <small class="text-muted">{{ recibo.fecha_cobro.strftime('%H:%M:%S') }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ recibo.paquete.numero_seguimiento }}</strong><br>
+                                        <small class="text-muted">{{ recibo.paquete.warehouse_code }}</small>
+                                    </td>
+                                    <td>
+                                        {{ recibo.paquete.cliente.nombre }} {{ recibo.paquete.cliente.apellidos }}<br>
+                                        <small class="text-muted">{{ recibo.paquete.cliente.codigo_cliente }}</small>
+                                    </td>
+                                    <td>
+                                        {% if recibo.metodo_pago == 'efectivo' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-money-bill-wave"></i> Efectivo
+                                        </span>
+                                        {% elif recibo.metodo_pago == 'sinpe' %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-mobile-alt"></i> Sinpe
+                                        </span>
+                                        {% elif recibo.metodo_pago == 'transferencia' %}
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-university"></i> Transferencia
+                                        </span>
+                                        {% elif recibo.metodo_pago == 'datafono' %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-credit-card"></i> Datafonó
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if recibo.numero_comprobante %}
+                                        {{ recibo.numero_comprobante }}
+                                        {% else %}
+                                        <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">₡{{ "%.2f"|format(recibo.monto_cobrado) }}</strong>
+                                    </td>
+                                    <td>
+                                        {{ recibo.usuario_entrega.nombre }} {{ recibo.usuario_entrega.apellido }}<br>
+                                        <small class="text-muted">{{ recibo.usuario_entrega.rol.title() }}</small>
+                                    </td>
+                                    <td>
+                                        {% if recibo.activo %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle"></i> Activo
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times-circle"></i> Inactivo
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('ver_recibo', recibo_id=recibo.id) }}" 
+                                               class="btn btn-info btn-sm" title="Ver Recibo">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('generar_recibo_pdf', recibo_id=recibo.id) }}" 
+                                               class="btn btn-primary btn-sm" target="_blank" title="PDF">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                            <a href="{{ url_for('trazabilidad_avanzada', numero_seguimiento=recibo.paquete.numero_seguimiento) }}" 
+                                               class="btn btn-secondary btn-sm" target="_blank" title="Trazabilidad">
+                                                <i class="fas fa-route"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                        <h4>No se encontraron recibos</h4>
+                        <p class="text-muted">
+                            {% if request.args %}
+                            No hay recibos que coincidan con los filtros aplicados.
+                            {% else %}
+                            Aún no se han generado recibos de cobro en el sistema.
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Función para exportar a Excel (simulada)
+function exportarExcel() {
+    // En una implementación real, esto haría una petición al servidor
+    // para generar un archivo Excel con los datos filtrados
+    alert('Funcionalidad de exportación a Excel en desarrollo.\nContacte al administrador del sistema.');
+}
+
+// DataTables para mejor manejo de la tabla
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.getElementById('tablaRecibos')) {
+        // Aquí se podría inicializar DataTables si está disponible
+        // $('#tablaRecibos').DataTable({
+        //     "language": {
+        //         "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+        //     },
+        //     "order": [[ 1, "desc" ]], // Ordenar por fecha descendente
+        //     "pageLength": 25
+        // });
+    }
+});
+
+// Auto-refresh cada 60 segundos
+setInterval(function() {
+    if (!document.querySelector('.modal.show')) { // Solo si no hay modales abiertos
+        location.reload();
+    }
+}, 60000);
+</script>
+{% endblock %}

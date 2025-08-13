@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Lote - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="display-5 text-primary">
+                    <i class="fas fa-archive"></i> Crear Nuevo Lote
+                </h1>
+                <p class="lead text-muted">Complete la información requerida para crear un lote de recepción</p>
+            </div>
+
+            <!-- Formulario de Nuevo Lote -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Información del Lote
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="needs-validation" novalidate>
+                        <!-- Tipo de Lote -->
+                        <div class="mb-4">
+                            <label for="tipo_lote" class="form-label">
+                                <strong><i class="fas fa-tags"></i> Tipo de Lote:</strong>
+                            </label>
+                            <select class="form-select form-select-lg" id="tipo_lote" name="tipo_lote" required>
+                                <option value="">Seleccionar tipo de lote...</option>
+                                <option value="recepcion" selected>Recepción de Paquetes</option>
+                                <option value="despacho">Despacho de Paquetes</option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Por favor seleccione el tipo de lote.
+                            </div>
+                        </div>
+
+                        <!-- Número de Guía -->
+                        <div class="mb-4">
+                            <label for="numero_guia" class="form-label">
+                                <strong><i class="fas fa-barcode"></i> Número de Guía:</strong>
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="numero_guia" 
+                                   name="numero_guia" 
+                                   placeholder="Ingrese el número de guía del transportista"
+                                   required
+                                   autofocus
+                                   style="font-size: 1.2rem; font-weight: bold;">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                Este número identifica la guía del transportista para este lote de paquetes.
+                            </div>
+                            <div class="invalid-feedback">
+                                El número de guía es obligatorio.
+                            </div>
+                        </div>
+
+                        <!-- Fecha de Apertura (Solo lectura) -->
+                        <div class="mb-4">
+                            <label for="fecha_apertura" class="form-label">
+                                <strong><i class="fas fa-calendar"></i> Fecha de Apertura:</strong>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="fecha_apertura" 
+                                   value=""
+                                   readonly
+                                   style="background-color: #f8f9fa;">
+                            <div class="form-text">
+                                <i class="fas fa-clock"></i> 
+                                La fecha de apertura se asigna automáticamente al crear el lote.
+                            </div>
+                        </div>
+
+                        <!-- Notas Opcionales -->
+                        <div class="mb-4">
+                            <label for="notas" class="form-label">
+                                <strong><i class="fas fa-sticky-note"></i> Notas (Opcional):</strong>
+                            </label>
+                            <textarea class="form-control" 
+                                      id="notas" 
+                                      name="notas" 
+                                      rows="3"
+                                      placeholder="Observaciones adicionales sobre este lote..."></textarea>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('recepcion_paquetes') }}" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check-circle"></i> Crear Lote y Comenzar Recepción
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Información Adicional -->
+            <div class="card mt-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Información Importante
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li><strong>Número de Guía:</strong> Debe corresponder al número de guía del transportista.</li>
+                        <li><strong>Lote Único:</strong> Solo puede haber un lote de cada tipo abierto a la vez.</li>
+                        <li><strong>Recepción:</strong> Una vez creado el lote, podrá procesar paquetes asociados a este lote.</li>
+                        <li><strong>Cierre:</strong> El lote debe cerrarse al finalizar la recepción para generar el reporte final.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validación del formulario
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+
+    // Auto-focus en número de guía
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('numero_guia').focus();
+        
+        // Mostrar fecha actual
+        const now = new Date();
+        const fechaFormateada = now.toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        document.getElementById('fecha_apertura').value = fechaFormateada;
+    });
+
+    // Convertir número de guía a mayúsculas
+    document.getElementById('numero_guia').addEventListener('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Mensajero{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-motorcycle"></i> Dashboard Mensajero</h2>
+                <div class="d-flex gap-2 align-items-center">
+                    <a href="{{ url_for('ruta_diaria_mensajero') }}" class="btn btn-primary">
+                        <i class="fas fa-route me-2"></i>Mi Ruta Diaria
+                    </a>
+                    <div class="text-muted">
+                        <small>Bienvenido {{ session.nombre_completo }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas del mensajero -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3>{{ total_lotes }}</h3>
+                            <p class="mb-0">Total Lotes</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-boxes fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3>{{ lotes_abiertos }}</h3>
+                            <p class="mb-0">Lotes Activos</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-truck-loading fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3>{{ lotes_cerrados }}</h3>
+                            <p class="mb-0">Lotes Completados</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de lotes asignados -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list"></i> Mis Lotes de Despacho</h5>
+                </div>
+                <div class="card-body">
+                    {% if lotes_asignados %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Número Lote</th>
+                                    <th>Guía</th>
+                                    <th>Estado</th>
+                                    <th>Paquetes</th>
+                                    <th>Peso Total</th>
+                                    <th>Fecha Apertura</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lote in lotes_asignados %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ lote.numero_lote }}</strong>
+                                    </td>
+                                    <td>{{ lote.numero_guia }}</td>
+                                    <td>
+                                        <span class="badge {% if lote.estado == 'abierto' %}badge-success{% else %}badge-secondary{% endif %}">
+                                            {{ lote.estado.title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ lote.total_paquetes }}</td>
+                                    <td>{{ "%.1f"|format(lote.total_libras) }} lbs</td>
+                                    <td>{{ lote.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('ver_lote_mensajero', lote_id=lote.id) }}" 
+                                           class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i> Ver Detalles
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No tienes lotes asignados actualmente.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instrucciones para mensajeros -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-info-circle"></i> Instrucciones para Mensajeros</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-clipboard-list"></i> Proceso de Entrega:</h6>
+                            <ol>
+                                <li>Revisa los lotes asignados en la tabla superior</li>
+                                <li>Haz clic en "Ver Detalles" para ver la información completa</li>
+                                <li>Verifica la dirección y datos de contacto de cada cliente</li>
+                                <li>Contacta al cliente antes de la entrega si es necesario</li>
+                                <li>Confirma la entrega con el cliente</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-phone"></i> Información Importante:</h6>
+                            <ul>
+                                <li>Cada lote contiene paquetes para entrega a domicilio</li>
+                                <li>Los datos de contacto incluyen teléfonos principal y secundario</li>
+                                <li>Las direcciones están completas con provincia, cantón y distrito</li>
+                                <li>Contacta a tu supervisor si hay problemas con alguna entrega</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

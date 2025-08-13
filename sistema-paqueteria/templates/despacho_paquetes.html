@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Despacho de Paquetes{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-truck"></i> Despacho de Paquetes</h2>
+            <p class="text-muted">Gestión de lotes de despacho y asignación de paquetes</p>
+        </div>
+    </div>
+
+    <!-- Estado del lote actual -->
+    <div class="row mb-4">
+        <div class="col-12">
+            {% if lote_abierto %}
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-box-open"></i> Lote de Despacho Activo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Número de Lote:</strong><br>
+                            <span class="badge badge-success">{{ lote_abierto.numero_lote }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Guía:</strong><br>
+                            {{ lote_abierto.numero_guia }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Destino:</strong><br>
+                            <span class="badge {% if lote_abierto.destino_despacho == 'domicilio' %}badge-warning{% else %}badge-info{% endif %}">
+                                {% if lote_abierto.destino_despacho == 'domicilio' %}Entrega a Domicilio{% else %}Retiro en Sucursal{% endif %}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Paquetes:</strong><br>
+                            {{ lote_abierto.total_paquetes }} paquetes ({{ "%.1f"|format(lote_abierto.total_libras) }} lbs)
+                        </div>
+                    </div>
+                    {% if lote_abierto.mensajero %}
+                    <div class="row mt-2">
+                        <div class="col-md-8">
+                            <strong>Mensajero Asignado:</strong> {{ lote_abierto.mensajero.nombre }} {{ lote_abierto.mensajero.apellido }}
+                        </div>
+                        <div class="col-md-4 text-right">
+                            <form method="POST" action="{{ url_for('cerrar_lote_despacho', lote_id=lote_abierto.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('¿Está seguro de cerrar este lote? Los paquetes cambiarán a estado \'en camino\'.')">
+                                    <i class="fas fa-lock"></i> Cerrar Lote
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="row mt-2">
+                        <div class="col-md-8">
+                            <em class="text-muted">Lote para retiro en sucursal</em>
+                        </div>
+                        <div class="col-md-4 text-right">
+                            <form method="POST" action="{{ url_for('cerrar_lote_despacho', lote_id=lote_abierto.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('¿Está seguro de cerrar este lote? Los paquetes cambiarán a estado \'en camino\'.')">
+                                    <i class="fas fa-lock"></i> Cerrar Lote
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="card border-warning">
+                <div class="card-header bg-warning">
+                    <h5><i class="fas fa-exclamation-triangle"></i> No hay lote de despacho activo</h5>
+                </div>
+                <div class="card-body">
+                    <p>Debe crear un lote de despacho antes de poder agregar paquetes.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Panel de creación de lote -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-plus-circle"></i> Crear Lote de Despacho</h5>
+                </div>
+                <div class="card-body">
+                    {% if not lote_abierto %}
+                    <form method="POST" action="{{ url_for('crear_lote_despacho') }}">
+                        <div class="form-group">
+                            <label for="numero_guia">Número de Guía *</label>
+                            <input type="text" class="form-control" id="numero_guia" name="numero_guia" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="destino_despacho">Destino de Despacho *</label>
+                            <select class="form-control" id="destino_despacho" name="destino_despacho" required onchange="toggleMensajero()">
+                                <option value="">Seleccionar destino...</option>
+                                <option value="domicilio">Entrega a Domicilio</option>
+                                <option value="sucursal">Retiro en Sucursal</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="mensajero_group" style="display: none;">
+                            <label for="mensajero_id">Mensajero Asignado *</label>
+                            <select class="form-control" id="mensajero_id" name="mensajero_id">
+                                <option value="">Seleccionar mensajero...</option>
+                                {% for mensajero in mensajeros %}
+                                <option value="{{ mensajero.id }}">{{ mensajero.nombre }} {{ mensajero.apellido }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Crear Lote
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Ya hay un lote de despacho abierto. Ciérrelo antes de crear uno nuevo.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de agregar paquetes -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-barcode"></i> Agregar Paquetes al Lote</h5>
+                </div>
+                <div class="card-body">
+                    {% if lote_abierto %}
+                    <form id="form-agregar-paquete">
+                        <div class="form-group">
+                            <label for="numero_seguimiento">Número de Seguimiento</label>
+                            <input type="text" class="form-control" id="numero_seguimiento" name="numero_seguimiento" 
+                                   placeholder="Escanear o escribir número..." autofocus>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Agregar Paquete
+                        </button>
+                    </form>
+                    
+                    <div id="resultado-paquete" class="mt-3"></div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> Debe crear un lote de despacho primero.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de paquetes disponibles -->
+    {% if paquetes_disponibles %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list"></i> Paquetes Disponibles para Despacho</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Tracking</th>
+                                    <th>Cliente</th>
+                                    <th>Peso (lbs)</th>
+                                    <th>Precio</th>
+                                    <th>Tipo Entrega</th>
+                                    <th>Fecha Recepción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for paquete in paquetes_disponibles %}
+                                <tr>
+                                    <td><strong>{{ paquete.numero_seguimiento }}</strong></td>
+                                    <td>{{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}</td>
+                                    <td>{{ paquete.peso_libras }}</td>
+                                    <td>${{ "%.2f"|format(paquete.precio_total) }}</td>
+                                    <td>
+                                        <span class="badge {% if paquete.tipo_entrega == 'domicilio' %}badge-warning{% else %}badge-info{% endif %}">
+                                            {% if paquete.tipo_entrega == 'domicilio' %}Domicilio{% else %}Sucursal{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ paquete.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleMensajero() {
+    const destino = document.getElementById('destino_despacho').value;
+    const mensajeroGroup = document.getElementById('mensajero_group');
+    const mensajeroSelect = document.getElementById('mensajero_id');
+    
+    if (destino === 'domicilio') {
+        mensajeroGroup.style.display = 'block';
+        mensajeroSelect.required = true;
+    } else {
+        mensajeroGroup.style.display = 'none';
+        mensajeroSelect.required = false;
+        mensajeroSelect.value = '';
+    }
+}
+
+// Manejo del formulario de agregar paquete
+document.getElementById('form-agregar-paquete')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const resultadoDiv = document.getElementById('resultado-paquete');
+    
+    fetch('{{ url_for("agregar_paquete_despacho") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            resultadoDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fas fa-check"></i> ${data.message}
+                    <br><small>Cliente: ${data.paquete.cliente} | Peso: ${data.paquete.peso} lbs | Precio: $${data.paquete.precio}</small>
+                </div>
+            `;
+            document.getElementById('numero_seguimiento').value = '';
+            // Recargar la página para actualizar los totales
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            resultadoDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-times"></i> ${data.message}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        resultadoDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-times"></i> Error de conexión
+            </div>
+        `;
+    });
+});
+
+// Auto-focus en el campo de tracking al cargar
+document.addEventListener('DOMContentLoaded', function() {
+    const trackingInput = document.getElementById('numero_seguimiento');
+    if (trackingInput) {
+        trackingInput.focus();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Trazabilidad - {{ paquete.numero_seguimiento }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-route"></i> Trazabilidad del Paquete</h2>
+                <button onclick="window.close()" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del paquete -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-box"></i> Información del Paquete</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Número de Seguimiento:</strong><br>
+                            <span class="badge badge-primary">{{ paquete.numero_seguimiento }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Cliente:</strong><br>
+                            {{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Estado Actual:</strong><br>
+                            <span class="badge 
+                                {% if paquete.estado == 'recibido' %}badge-primary
+                                {% elif paquete.estado == 'en_transito' %}badge-warning
+                                {% elif paquete.estado == 'en_camino' %}badge-info
+                                {% elif paquete.estado == 'entregado' %}badge-success
+                                {% else %}badge-secondary
+                                {% endif %}">
+                                {{ paquete.estado.title() }}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Código Warehouse:</strong><br>
+                            {{ paquete.codigo_warehouse }}
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <strong>Peso:</strong> {{ paquete.peso_libras }} lbs ({{ paquete.tipo_libra }})
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Precio:</strong> ${{ "%.2f"|format(paquete.precio_total) }}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Tipo de Entrega:</strong> 
+                            {% if paquete.tipo_entrega == 'domicilio' %}Entrega a Domicilio{% else %}Retiro en Sucursal{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline de trazabilidad -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> Historial de Trazabilidad</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for evento in trazabilidad %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-{{ evento.color }}">
+                                <i class="{{ evento.icono }} text-white"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <h6 class="timeline-title text-{{ evento.color }}">{{ evento.estado }}</h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i> 
+                                        {{ evento.fecha.strftime('%d/%m/%Y a las %H:%M') }}
+                                    </small>
+                                </div>
+                                <div class="timeline-body">
+                                    <p class="mb-1">{{ evento.descripcion }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-map-marker-alt"></i> {{ evento.ubicacion }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información adicional del cliente -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-user"></i> Información del Cliente</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Datos Personales:</h6>
+                            <p>
+                                <strong>Nombre:</strong> {{ paquete.cliente.nombre }} {{ paquete.cliente.apellidos }}<br>
+                                <strong>Cédula:</strong> {{ paquete.cliente.cedula }}<br>
+                                <strong>Email:</strong> {{ paquete.cliente.correo_electronico or 'No registrado' }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Contacto y Dirección:</h6>
+                            <p>
+                                <strong>Teléfono Principal:</strong> {{ paquete.cliente.telefono_principal }}<br>
+                                {% if paquete.cliente.telefono_secundario %}
+                                <strong>Teléfono Secundario:</strong> {{ paquete.cliente.telefono_secundario }}<br>
+                                {% endif %}
+                                <strong>Dirección:</strong> {{ paquete.cliente.direccion_exacta }}, {{ paquete.cliente.distrito }}, {{ paquete.cliente.canton }}, {{ paquete.cliente.provincia }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 3px #dee2e6;
+}
+
+.timeline-content {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.timeline-title {
+    margin: 0;
+    font-weight: bold;
+}
+
+.timeline-body p {
+    margin-bottom: 5px;
+}
+
+.bg-primary { background-color: #007bff !important; }
+.bg-success { background-color: #28a745 !important; }
+.bg-info { background-color: #17a2b8 !important; }
+.bg-warning { background-color: #ffc107 !important; }
+.bg-secondary { background-color: #6c757d !important; }
+
+@media print {
+    .btn {
+        display: none;
+    }
+    
+    .timeline-content {
+        box-shadow: none;
+        border: 1px solid #000;
+    }
+}
+</style>
+
+<script>
+// Función para imprimir la trazabilidad
+function imprimirTrazabilidad() {
+    window.print();
+}
+
+// Agregar botón de imprimir
+document.addEventListener('DOMContentLoaded', function() {
+    const headerDiv = document.querySelector('.d-flex.justify-content-between.align-items-center.mb-4');
+    const printButton = document.createElement('button');
+    printButton.className = 'btn btn-info mr-2';
+    printButton.innerHTML = '<i class="fas fa-print"></i> Imprimir';
+    printButton.onclick = imprimirTrazabilidad;
+    
+    const closeButton = headerDiv.querySelector('.btn-secondary');
+    closeButton.parentNode.insertBefore(printButton, closeButton);
+});
+
+// Auto-refresh cada 30 segundos si el paquete no está entregado
+{% if paquete.estado != 'entregado' %}
+setInterval(function() {
+    window.location.reload();
+}, 30000);
+{% endif %}
+</script>
+{% endblock %}

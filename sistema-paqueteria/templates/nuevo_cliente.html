@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Cliente - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus"></i> Registrar Nuevo Cliente - Costa Rica
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="clienteForm">
+                    
+                    <!-- Sección 1: Información Personal -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-user"></i> Información Personal</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="nombre" class="form-label">
+                                <i class="fas fa-user"></i> Nombre *
+                            </label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" 
+                                   placeholder="Ej: Juan Carlos" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="apellidos" class="form-label">
+                                <i class="fas fa-user"></i> Apellidos Completos *
+                            </label>
+                            <input type="text" class="form-control" id="apellidos" name="apellidos" 
+                                   placeholder="Ej: Pérez González" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="cedula" class="form-label">
+                                <i class="fas fa-id-card"></i> Número de Cédula *
+                            </label>
+                            <input type="text" class="form-control" id="cedula" name="cedula" 
+                                   placeholder="Ej: 1-1777-2569" pattern="\d{1,2}-\d{4}-\d{4}" 
+                                   title="Formato: X-XXXX-XXXX" required>
+                            <div class="form-text">Formato: 1-1777-2569</div>
+                        </div>
+                    </div>
+
+                    <!-- Sección 2: Información de Contacto -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-phone"></i> Información de Contacto</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="telefono_principal" class="form-label">
+                                <i class="fas fa-phone"></i> Teléfono Principal *
+                            </label>
+                            <input type="tel" class="form-control" id="telefono_principal" name="telefono_principal" 
+                                   placeholder="Ej: 8888-8888" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="telefono_secundario" class="form-label">
+                                <i class="fas fa-phone"></i> Teléfono Secundario
+                            </label>
+                            <input type="tel" class="form-control" id="telefono_secundario" name="telefono_secundario" 
+                                   placeholder="Ej: 2222-2222 (opcional)">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i> Correo Electrónico *
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   placeholder="Ej: cliente@email.com" required>
+                        </div>
+                    </div>
+
+                    <!-- Sección 3: Ubicación en Costa Rica -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-map-marker-alt"></i> Ubicación en Costa Rica</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="provincia" class="form-label">
+                                <i class="fas fa-map"></i> Provincia *
+                            </label>
+                            <select class="form-select" id="provincia" name="provincia" required>
+                                <option value="">Seleccione una provincia</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="canton" class="form-label">
+                                <i class="fas fa-map"></i> Cantón *
+                            </label>
+                            <select class="form-select" id="canton" name="canton" required disabled>
+                                <option value="">Primero seleccione una provincia</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="distrito" class="form-label">
+                                <i class="fas fa-map"></i> Distrito *
+                            </label>
+                            <select class="form-select" id="distrito" name="distrito" required disabled>
+                                <option value="">Primero seleccione un cantón</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="direccion_exacta" class="form-label">
+                                <i class="fas fa-home"></i> Dirección Exacta *
+                            </label>
+                            <textarea class="form-control" id="direccion_exacta" name="direccion_exacta" rows="3" 
+                                      placeholder="Ej: Del Banco Nacional, 200 metros norte y 50 metros este, casa amarilla con portón negro" required></textarea>
+                            <div class="form-text">Proporcione referencias claras para facilitar la entrega</div>
+                        </div>
+                    </div>
+
+                    <!-- Sección 4: Preferencias de Entrega -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary"><i class="fas fa-truck"></i> Preferencias de Entrega</h5>
+                            <hr>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tipo_entrega" class="form-label">
+                                <i class="fas fa-shipping-fast"></i> Tipo de Entrega Preferido *
+                            </label>
+                            <select class="form-select" id="tipo_entrega" name="tipo_entrega" required>
+                                <option value="">Seleccione el tipo de entrega</option>
+                                <option value="domicilio">Entrega a Domicilio</option>
+                                <option value="sucursal">Retiro en Sucursal</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-barcode"></i> Código de Cliente
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">CLI-</span>
+                                <input type="text" class="form-control" placeholder="Se generará automáticamente" 
+                                       readonly style="background-color: #f8f9fa;">
+                            </div>
+                            <div class="form-text">El código se generará automáticamente al registrar</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Información importante -->
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Información Importante:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Todos los campos marcados con (*) son obligatorios</li>
+                            <li>El código de cliente se generará automáticamente</li>
+                            <li>La cédula debe tener el formato costarricense: 1-1777-2569</li>
+                            <li>La dirección exacta es crucial para entregas a domicilio</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('listar_clientes') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Registrar Cliente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Cargar provincias al inicializar la página
+document.addEventListener('DOMContentLoaded', function() {
+    cargarProvincias();
+});
+
+// Función para cargar provincias
+function cargarProvincias() {
+    fetch('/api/provincias')
+        .then(response => response.json())
+        .then(provincias => {
+            const provinciaSelect = document.getElementById('provincia');
+            provincias.forEach(provincia => {
+                const option = document.createElement('option');
+                option.value = provincia;
+                option.textContent = provincia;
+                provinciaSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error al cargar provincias:', error);
+            alert('Error al cargar las provincias. Recargue la página.');
+        });
+}
+
+// Manejar cambio de provincia
+document.getElementById('provincia').addEventListener('change', function() {
+    const provincia = this.value;
+    const cantonSelect = document.getElementById('canton');
+    const distritoSelect = document.getElementById('distrito');
+    
+    // Limpiar cantones y distritos
+    cantonSelect.innerHTML = '<option value="">Seleccione un cantón</option>';
+    distritoSelect.innerHTML = '<option value="">Primero seleccione un cantón</option>';
+    distritoSelect.disabled = true;
+    
+    if (provincia) {
+        cantonSelect.disabled = false;
+        
+        // Cargar cantones
+        fetch(`/api/cantones/${encodeURIComponent(provincia)}`)
+            .then(response => response.json())
+            .then(cantones => {
+                cantones.forEach(canton => {
+                    const option = document.createElement('option');
+                    option.value = canton;
+                    option.textContent = canton;
+                    cantonSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error al cargar cantones:', error);
+                alert('Error al cargar los cantones.');
+            });
+    } else {
+        cantonSelect.disabled = true;
+    }
+});
+
+// Manejar cambio de cantón
+document.getElementById('canton').addEventListener('change', function() {
+    const provincia = document.getElementById('provincia').value;
+    const canton = this.value;
+    const distritoSelect = document.getElementById('distrito');
+    
+    // Limpiar distritos
+    distritoSelect.innerHTML = '<option value="">Seleccione un distrito</option>';
+    
+    if (canton && provincia) {
+        distritoSelect.disabled = false;
+        
+        // Cargar distritos
+        fetch(`/api/distritos/${encodeURIComponent(provincia)}/${encodeURIComponent(canton)}`)
+            .then(response => response.json())
+            .then(distritos => {
+                distritos.forEach(distrito => {
+                    const option = document.createElement('option');
+                    option.value = distrito;
+                    option.textContent = distrito;
+                    distritoSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error al cargar distritos:', error);
+                alert('Error al cargar los distritos.');
+            });
+    } else {
+        distritoSelect.disabled = true;
+    }
+});
+
+// Validación del formato de cédula en tiempo real
+document.getElementById('cedula').addEventListener('input', function() {
+    const cedula = this.value;
+    const patron = /^\d{1,2}-\d{4}-\d{4}$/;
+    
+    if (cedula && !patron.test(cedula)) {
+        this.setCustomValidity('Formato inválido. Use: 1-1777-2569');
+        this.classList.add('is-invalid');
+    } else {
+        this.setCustomValidity('');
+        this.classList.remove('is-invalid');
+        if (cedula) {
+            this.classList.add('is-valid');
+        }
+    }
+});
+
+// Validación del formulario antes de enviar
+document.getElementById('clienteForm').addEventListener('submit', function(e) {
+    const cedula = document.getElementById('cedula').value;
+    const patron = /^\d{1,2}-\d{4}-\d{4}$/;
+    
+    if (!patron.test(cedula)) {
+        e.preventDefault();
+        alert('Por favor ingrese la cédula en el formato correcto: 1-1777-2569');
+        document.getElementById('cedula').focus();
+        return false;
+    }
+    
+    const provincia = document.getElementById('provincia').value;
+    const canton = document.getElementById('canton').value;
+    const distrito = document.getElementById('distrito').value;
+    
+    if (!provincia || !canton || !distrito) {
+        e.preventDefault();
+        alert('Por favor complete la información de ubicación (provincia, cantón y distrito).');
+        return false;
+    }
+    
+    // Confirmación antes de enviar
+    const nombre = document.getElementById('nombre').value;
+    const apellidos = document.getElementById('apellidos').value;
+    const confirmacion = confirm(`¿Confirma el registro del cliente?\n\nNombre: ${nombre} ${apellidos}\nCédula: ${cedula}\nUbicación: ${distrito}, ${canton}, ${provincia}`);
+    
+    if (!confirmacion) {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+{% endblock %}

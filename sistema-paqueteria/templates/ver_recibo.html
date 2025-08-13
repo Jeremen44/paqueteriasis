@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Recibo de Cobro - {{ recibo.numero_recibo }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-receipt text-success"></i> 
+                    Recibo de Cobro
+                </h2>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('generar_recibo_pdf', recibo_id=recibo.id) }}" 
+                       class="btn btn-primary" target="_blank">
+                        <i class="fas fa-file-pdf"></i> Generar PDF
+                    </a>
+                    <button onclick="window.print()" class="btn btn-outline-primary">
+                        <i class="fas fa-print"></i> Imprimir
+                    </button>
+                    <a href="{{ url_for('dashboard_entrega') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verificación de integridad -->
+    <div class="row mb-3">
+        <div class="col-12">
+            {% if integridad_ok %}
+            <div class="alert alert-success d-flex align-items-center">
+                <i class="fas fa-shield-alt fa-2x me-3"></i>
+                <div>
+                    <strong>Recibo Verificado</strong><br>
+                    <small>La integridad del recibo ha sido verificada correctamente. Este documento es auténtico e inmutable.</small>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-danger d-flex align-items-center">
+                <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                <div>
+                    <strong>¡Advertencia de Integridad!</strong><br>
+                    <small>Este recibo puede haber sido modificado. Contacte al administrador del sistema.</small>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recibo principal -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-lg" id="reciboImprimible">
+                <!-- Header del recibo -->
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-building"></i> SISTEMA DE PAQUETERÍA
+                    </h3>
+                    <h4 class="mb-0">RECIBO DE COBRO</h4>
+                    <h5 class="mb-0">{{ recibo.numero_recibo }}</h5>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Información principal -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary border-bottom pb-2">
+                                <i class="fas fa-info-circle"></i> INFORMACIÓN DEL RECIBO
+                            </h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Número de Recibo:</strong></td>
+                                    <td>{{ recibo.numero_recibo }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Fecha de Cobro:</strong></td>
+                                    <td>{{ recibo.fecha_cobro.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Método de Pago:</strong></td>
+                                    <td>
+                                        <span class="badge bg-info">{{ recibo.metodo_pago.title() }}</span>
+                                    </td>
+                                </tr>
+                                {% if recibo.numero_comprobante %}
+                                <tr>
+                                    <td><strong>Comprobante:</strong></td>
+                                    <td>{{ recibo.numero_comprobante }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td><strong>Ubicación:</strong></td>
+                                    <td>{{ recibo.ubicacion_entrega }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="text-primary border-bottom pb-2">
+                                <i class="fas fa-box"></i> INFORMACIÓN DEL PAQUETE
+                            </h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Tracking:</strong></td>
+                                    <td>{{ recibo.paquete.numero_seguimiento }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Warehouse:</strong></td>
+                                    <td>{{ recibo.paquete.warehouse_code }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Descripción:</strong></td>
+                                    <td>{{ recibo.paquete.descripcion }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Peso:</strong></td>
+                                    <td>{{ recibo.paquete.peso_libras }} lbs</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Precio por Libra:</strong></td>
+                                    <td>₡{{ "%.2f"|format(recibo.paquete.precio_por_libra) }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Información del cliente -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom pb-2">
+                                <i class="fas fa-user"></i> INFORMACIÓN DEL CLIENTE
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Código Cliente:</strong></td>
+                                            <td>{{ recibo.paquete.cliente.codigo_cliente }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nombre Completo:</strong></td>
+                                            <td>{{ recibo.paquete.cliente.nombre }} {{ recibo.paquete.cliente.apellidos }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Cédula:</strong></td>
+                                            <td>{{ recibo.paquete.cliente.cedula }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Teléfono:</strong></td>
+                                            <td>{{ recibo.paquete.cliente.telefono_principal }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Email:</strong></td>
+                                            <td>{{ recibo.paquete.cliente.email }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Dirección:</strong></td>
+                                            <td>{{ recibo.paquete.cliente.direccion_exacta }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información del agente -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary border-bottom pb-2">
+                                <i class="fas fa-user-tie"></i> AGENTE DE ENTREGA
+                            </h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Nombre:</strong></td>
+                                    <td>{{ recibo.usuario_entrega.nombre }} {{ recibo.usuario_entrega.apellido }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Rol:</strong></td>
+                                    <td>{{ recibo.usuario_entrega.rol.title() }}</td>
+                                </tr>
+                                {% if recibo.usuario_entrega.codigo_empleado %}
+                                <tr>
+                                    <td><strong>Código:</strong></td>
+                                    <td>{{ recibo.usuario_entrega.codigo_empleado }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="text-primary border-bottom pb-2">
+                                <i class="fas fa-dollar-sign"></i> DETALLE DE COBRO
+                            </h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Peso Total:</strong></td>
+                                    <td>{{ recibo.paquete.peso_libras }} lbs</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Precio por Libra:</strong></td>
+                                    <td>₡{{ "%.2f"|format(recibo.paquete.precio_por_libra) }}</td>
+                                </tr>
+                                <tr class="border-top">
+                                    <td><strong class="h5">TOTAL COBRADO:</strong></td>
+                                    <td><strong class="h5 text-success">₡{{ "%.2f"|format(recibo.monto_cobrado) }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Notas de entrega -->
+                    {% if recibo.notas_entrega %}
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom pb-2">
+                                <i class="fas fa-sticky-note"></i> NOTAS DE ENTREGA
+                            </h6>
+                            <div class="alert alert-light">
+                                {{ recibo.notas_entrega }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Información de seguridad -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="bg-light p-3 rounded">
+                                <h6 class="text-muted mb-2">
+                                    <i class="fas fa-shield-alt"></i> INFORMACIÓN DE SEGURIDAD
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">
+                                            <strong>Hash de Seguridad:</strong><br>
+                                            <code style="font-size: 10px;">{{ recibo.hash_seguridad }}</code>
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted">
+                                            <strong>Fecha de Creación:</strong> {{ recibo.fecha_creacion.strftime('%d/%m/%Y %H:%M:%S') }}<br>
+                                            <strong>Estado:</strong> 
+                                            {% if recibo.activo %}
+                                            <span class="badge bg-success">Activo</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">Inactivo</span>
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer del recibo -->
+                <div class="card-footer bg-light text-center">
+                    <small class="text-muted">
+                        Este recibo es un documento oficial e inmutable del Sistema de Paquetería.<br>
+                        Para verificar su autenticidad, contacte al administrador del sistema.<br>
+                        Generado el {{ recibo.fecha_creacion.strftime('%d/%m/%Y a las %H:%M:%S') }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .alert, .card-header .btn, nav, .navbar {
+        display: none !important;
+    }
+    
+    .container-fluid {
+        margin: 0;
+        padding: 0;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    
+    .card-body {
+        padding: 20px !important;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+    }
+    
+    .bg-success {
+        background-color: #28a745 !important;
+        -webkit-print-color-adjust: exact;
+    }
+    
+    .text-white {
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+    }
+    
+    .text-success {
+        color: #28a745 !important;
+        -webkit-print-color-adjust: exact;
+    }
+    
+    .badge {
+        -webkit-print-color-adjust: exact;
+    }
+}
+</style>
+{% endblock %}

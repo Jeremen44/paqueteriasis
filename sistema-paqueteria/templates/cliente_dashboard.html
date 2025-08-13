@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Paquetes - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-box"></i> Mis Paquetes</h2>
+            <div class="text-muted">
+                <i class="fas fa-user"></i> {{ session.nombre_completo }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if cliente %}
+<!-- Información del cliente -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5><i class="fas fa-user-circle"></i> Información Personal</h5>
+                        <p class="mb-1"><strong>Nombre:</strong> {{ cliente.nombre }} {{ cliente.apellido }}</p>
+                        <p class="mb-1"><strong>Email:</strong> {{ cliente.email }}</p>
+                        <p class="mb-1"><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+                        <p class="mb-0"><strong>Dirección:</strong> {{ cliente.direccion }}</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="h3 text-primary">{{ mis_paquetes|length }}</div>
+                        <p class="text-muted">Total de Paquetes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas de paquetes -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ mis_paquetes|selectattr("estado", "equalto", "RECIBIDO")|list|length }}</h3>
+                <p class="mb-0">Recibidos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h3>{{ mis_paquetes|selectattr("estado", "equalto", "EN_PROCESAMIENTO")|list|length }}</h3>
+                <p class="mb-0">En Proceso</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ mis_paquetes|selectattr("estado", "equalto", "DESPACHADO")|list|length }}</h3>
+                <p class="mb-0">Entregados</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de paquetes -->
+{% if mis_paquetes %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-list"></i> Historial de Paquetes
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Seguimiento</th>
+                        <th>Descripción</th>
+                        <th>Peso</th>
+                        <th>Origen → Destino</th>
+                        <th>Estado</th>
+                        <th>Fecha Recepción</th>
+                        <th>Última Actualización</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paquete in mis_paquetes|sort(attribute='fecha_registro', reverse=true) %}
+                    <tr>
+                        <td>
+                            <strong class="text-primary">{{ paquete.numero_seguimiento }}</strong>
+                        </td>
+                        <td>{{ paquete.descripcion }}</td>
+                        <td>
+                            <i class="fas fa-weight text-muted"></i>
+                            {{ paquete.peso }} kg
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {{ paquete.origen }} <i class="fas fa-arrow-right"></i> {{ paquete.destino }}
+                            </small>
+                        </td>
+                        <td>
+                            {% if paquete.estado == 'RECIBIDO' %}
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-inbox"></i> {{ paquete.estado }}
+                                </span>
+                            {% elif paquete.estado == 'EN_PROCESAMIENTO' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-cogs"></i> EN PROCESO
+                                </span>
+                            {% elif paquete.estado == 'DESPACHADO' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check"></i> ENTREGADO
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ paquete.fecha_registro.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            {% if paquete.estado == 'DESPACHADO' and paquete.fecha_entrega %}
+                                {{ paquete.fecha_entrega.strftime('%d/%m/%Y') }}
+                            {% elif paquete.estado == 'EN_PROCESAMIENTO' %}
+                                {{ paquete.fecha_registro.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                {{ paquete.fecha_registro.strftime('%d/%m/%Y') }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+    <h4 class="text-muted">No tienes paquetes registrados</h4>
+    <p class="text-muted">Cuando tengas paquetes en el sistema, aparecerán aquí</p>
+</div>
+{% endif %}
+
+{% else %}
+<!-- Cliente no vinculado -->
+<div class="text-center py-5">
+    <i class="fas fa-user-slash fa-4x text-muted mb-3"></i>
+    <h4 class="text-muted">Cuenta no vinculada</h4>
+    <p class="text-muted">Tu cuenta de usuario no está vinculada a un perfil de cliente.</p>
+    <p class="text-muted">Contacta al administrador para vincular tu cuenta.</p>
+</div>
+{% endif %}
+
+<!-- Consulta de paquete -->
+<div class="row mt-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-search"></i> Consultar Estado de Paquete
+                </h6>
+            </div>
+            <div class="card-body">
+                <form id="consultarForm">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="numeroSeguimiento" 
+                               placeholder="Ingresa el número de seguimiento" required>
+                        <button class="btn btn-info" type="submit">
+                            <i class="fas fa-search"></i> Consultar
+                        </button>
+                    </div>
+                </form>
+                <div id="resultadoConsulta" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('consultarForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const numeroSeguimiento = document.getElementById('numeroSeguimiento').value;
+    const resultadoDiv = document.getElementById('resultadoConsulta');
+    
+    if (!numeroSeguimiento) {
+        resultadoDiv.innerHTML = '<div class="alert alert-warning">Por favor ingresa un número de seguimiento</div>';
+        return;
+    }
+    
+    fetch(`/api/paquetes/estado/${numeroSeguimiento}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                resultadoDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+            } else {
+                let estadoClass = 'primary';
+                let estadoTexto = data.estado;
+                if (data.estado === 'EN_PROCESAMIENTO') {
+                    estadoClass = 'warning';
+                    estadoTexto = 'EN PROCESO';
+                }
+                if (data.estado === 'DESPACHADO') {
+                    estadoClass = 'success';
+                    estadoTexto = 'ENTREGADO';
+                }
+                
+                resultadoDiv.innerHTML = `
+                    <div class="alert alert-info">
+                        <h6><strong>Paquete:</strong> ${data.numero_seguimiento}</h6>
+                        <p><strong>Estado:</strong> <span class="badge bg-${estadoClass}">${estadoTexto}</span></p>
+                        <p><strong>Descripción:</strong> ${data.descripcion}</p>
+                        <p><strong>Registrado:</strong> ${data.fecha_registro}</p>
+                        ${data.fecha_procesamiento ? `<p><strong>Procesado:</strong> ${data.fecha_procesamiento}</p>` : ''}
+                        ${data.fecha_despacho ? `<p><strong>Entregado:</strong> ${data.fecha_despacho}</p>` : ''}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            resultadoDiv.innerHTML = '<div class="alert alert-danger">Error al consultar el paquete</div>';
+        });
+});
+</script>
+{% endblock %}

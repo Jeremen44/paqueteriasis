@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 4rem 2rem;
+    margin-bottom: 3rem;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.feature-card {
+    border: none;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    height: 100%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    color: white;
+}
+
+.icon-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.icon-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+.icon-info { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+.icon-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+.icon-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+.icon-secondary { background: linear-gradient(135deg, #6b7280 0%, #374151 100%); }
+
+.btn-modern {
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.stats-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    border: none;
+}
+
+.role-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+}
+</style>
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">
+            <i class="fas fa-shipping-fast me-3"></i>
+            Sistema de Paquetería
+        </h1>
+        <p class="lead fs-4 mb-4">Plataforma integral para la gestión completa de paquetes</p>
+        <p class="fs-5 opacity-90">Recepción • Bodega • Despacho • Entrega</p>
+    </div>
+</div>
+
+<!-- Funciones Principales por Rol -->
+{% if session.user_role == 'admin' %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4"><i class="fas fa-crown text-warning"></i> Panel de Administrador</h2>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4 position-relative">
+                <span class="badge bg-warning role-badge">Admin</span>
+                <div class="feature-icon icon-warning">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <h5 class="card-title fw-bold">Dashboard Admin</h5>
+                <p class="card-text text-muted">Estadísticas completas y métricas del sistema</p>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-warning btn-modern">
+                    <i class="fas fa-chart-line me-2"></i>Ver Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4 position-relative">
+                <span class="badge bg-info role-badge">Admin</span>
+                <div class="feature-icon icon-info">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+                <h5 class="card-title fw-bold">Gestión Usuarios</h5>
+                <p class="card-text text-muted">Administrar usuarios y permisos del sistema</p>
+                <a href="{{ url_for('listar_usuarios') }}" class="btn btn-info btn-modern">
+                    <i class="fas fa-user-cog me-2"></i>Gestionar
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4 position-relative">
+                <span class="badge bg-secondary role-badge">Admin</span>
+                <div class="feature-icon icon-secondary">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h5 class="card-title fw-bold">Auditoría Sesiones</h5>
+                <p class="card-text text-muted">Historial completo de sesiones de usuario</p>
+                <a href="{{ url_for('historial_sesiones') }}" class="btn btn-secondary btn-modern">
+                    <i class="fas fa-search me-2"></i>Ver Historial
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4 position-relative">
+                <span class="badge bg-primary role-badge">Admin</span>
+                <div class="feature-icon icon-primary">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h5 class="card-title fw-bold">Configuración</h5>
+                <p class="card-text text-muted">Configuración avanzada del sistema</p>
+                <a href="#" class="btn btn-primary btn-modern">
+                    <i class="fas fa-cogs me-2"></i>Configurar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Funciones Operacionales -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4"><i class="fas fa-boxes text-primary"></i> Operaciones de Paquetería</h2>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4">
+                <div class="feature-icon icon-primary">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <h5 class="card-title fw-bold">Recepción</h5>
+                <p class="card-text text-muted">Registrar nuevos paquetes en el sistema</p>
+                <a href="{{ url_for('recepcion_paquetes') }}" class="btn btn-primary btn-modern">
+                    <i class="fas fa-plus me-2"></i>Recibir Paquete
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4">
+                <div class="feature-icon icon-success">
+                    <i class="fas fa-archive"></i>
+                </div>
+                <h5 class="card-title fw-bold">Lotes</h5>
+                <p class="card-text text-muted">Gestionar lotes de recepción y despacho</p>
+                <a href="{{ url_for('listar_lotes') }}" class="btn btn-success btn-modern">
+                    <i class="fas fa-list me-2"></i>Ver Lotes
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4">
+                <div class="feature-icon icon-warning">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h5 class="card-title fw-bold">Despachos</h5>
+                <p class="card-text text-muted">Organizar y gestionar despachos</p>
+                <a href="{{ url_for('despacho_paquetes') }}" class="btn btn-warning btn-modern">
+                    <i class="fas fa-shipping-fast me-2"></i>Despachar
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4">
+                <div class="feature-icon icon-info">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <h5 class="card-title fw-bold">Paquetes</h5>
+                <p class="card-text text-muted">Ver y administrar todos los paquetes</p>
+                <a href="{{ url_for('listar_paquetes') }}" class="btn btn-info btn-modern">
+                    <i class="fas fa-search me-2"></i>Explorar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gestión de Clientes -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4"><i class="fas fa-users text-success"></i> Gestión de Clientes</h2>
+    </div>
+    <div class="col-lg-6 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4">
+                <div class="feature-icon icon-success">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h5 class="card-title fw-bold">Nuevo Cliente</h5>
+                <p class="card-text text-muted">Registrar un nuevo cliente en el sistema</p>
+                <a href="{{ url_for('nuevo_cliente') }}" class="btn btn-success btn-modern">
+                    <i class="fas fa-user-plus me-2"></i>Registrar Cliente
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 col-md-6 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4">
+                <div class="feature-icon icon-info">
+                    <i class="fas fa-address-book"></i>
+                </div>
+                <h5 class="card-title fw-bold">Lista de Clientes</h5>
+                <p class="card-text text-muted">Ver y administrar base de clientes</p>
+                <a href="{{ url_for('listar_clientes') }}" class="btn btn-info btn-modern">
+                    <i class="fas fa-list me-2"></i>Ver Clientes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Herramientas Rápidas -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4"><i class="fas fa-tools text-info"></i> Herramientas Rápidas</h2>
+    </div>
+    <div class="col-lg-8 mb-4">
+        <div class="card feature-card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0 text-center">
+                    <i class="fas fa-search me-2"></i>Consultar Estado de Paquete
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form id="consultarForm">
+                    <div class="input-group input-group-lg">
+                        <input type="text" class="form-control" id="numeroSeguimiento" 
+                               placeholder="Ingresa el número de seguimiento (ej: 123456, TEST61434)" 
+                               style="border-radius: 25px 0 0 25px;" required>
+                        <button class="btn btn-primary btn-modern" type="submit" style="border-radius: 0 25px 25px 0;">
+                            <i class="fas fa-search me-2"></i>Consultar
+                        </button>
+                    </div>
+                </form>
+                <div id="resultadoConsulta" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="card feature-card">
+            <div class="card-body text-center p-4">
+                <div class="feature-icon icon-info">
+                    <i class="fas fa-route"></i>
+                </div>
+                <h5 class="card-title fw-bold">Trazabilidad</h5>
+                <p class="card-text text-muted">Seguimiento completo del paquete</p>
+                <a href="#" class="btn btn-info btn-modern" onclick="mostrarTrazabilidad()">
+                    <i class="fas fa-map-marked-alt me-2"></i>Ver Ruta
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas del Sistema -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4"><i class="fas fa-chart-pie text-success"></i> Estadísticas del Sistema</h2>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="feature-icon icon-primary mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <h3 class="fw-bold text-primary mb-2">{{ total_paquetes or 0 }}</h3>
+            <p class="text-muted mb-0">Total Paquetes</p>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="feature-icon icon-warning mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                <i class="fas fa-clock"></i>
+            </div>
+            <h3 class="fw-bold text-warning mb-2">{{ paquetes_procesamiento or 0 }}</h3>
+            <p class="text-muted mb-0">En Proceso</p>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="feature-icon icon-success mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="fw-bold text-success mb-2">{{ paquetes_despachados or 0 }}</h3>
+            <p class="text-muted mb-0">Despachados</p>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="feature-icon icon-info mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                <i class="fas fa-truck"></i>
+            </div>
+            <h3 class="fw-bold text-info mb-2">{{ lotes_activos or 0 }}</h3>
+            <p class="text-muted mb-0">Lotes Activos</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Consulta de estado de paquete mejorada
+document.getElementById('consultarForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const numeroSeguimiento = document.getElementById('numeroSeguimiento').value.trim();
+    const resultadoDiv = document.getElementById('resultadoConsulta');
+    
+    if (!numeroSeguimiento) {
+        resultadoDiv.innerHTML = '<div class="alert alert-warning rounded-3"><i class="fas fa-exclamation-triangle me-2"></i>Por favor ingresa un número de seguimiento</div>';
+        return;
+    }
+    
+    // Mostrar loading
+    resultadoDiv.innerHTML = '<div class="text-center p-3"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-2">Consultando...</p></div>';
+    
+    // Buscar paquete directamente en la base de datos
+    fetch(`/trazabilidad_paquete/${numeroSeguimiento}`)
+        .then(response => {
+            if (response.ok) {
+                // Si encuentra trazabilidad, mostrar resultado completo
+                return response.text().then(html => {
+                    resultadoDiv.innerHTML = `
+                        <div class="alert alert-success rounded-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0"><i class="fas fa-check-circle me-2"></i>Paquete Encontrado: <strong>${numeroSeguimiento}</strong></h6>
+                                <a href="/trazabilidad_paquete/${numeroSeguimiento}" class="btn btn-sm btn-outline-primary rounded-pill" target="_blank">
+                                    <i class="fas fa-external-link-alt me-1"></i>Ver Completo
+                                </a>
+                            </div>
+                            <p class="mb-2"><i class="fas fa-info-circle me-2"></i>Haz clic en "Ver Completo" para ver la trazabilidad detallada del paquete.</p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-primary rounded-pill" onclick="mostrarTrazabilidad('${numeroSeguimiento}')">
+                                    <i class="fas fa-route me-1"></i>Ver Trazabilidad
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="limpiarConsulta()">
+                                    <i class="fas fa-times me-1"></i>Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                throw new Error('Paquete no encontrado');
+            }
+        })
+        .catch(error => {
+            resultadoDiv.innerHTML = `
+                <div class="alert alert-danger rounded-3">
+                    <h6><i class="fas fa-exclamation-circle me-2"></i>Paquete No Encontrado</h6>
+                    <p class="mb-2">No se encontró un paquete con el número de seguimiento: <strong>${numeroSeguimiento}</strong></p>
+                    <small class="text-muted">
+                        <i class="fas fa-lightbulb me-1"></i>
+                        Verifica que el número sea correcto. Ejemplos: 123456, TEST61434, TEST14995
+                    </small>
+                </div>
+            `;
+        });
+});
+
+// Función para mostrar trazabilidad
+function mostrarTrazabilidad(tracking = null) {
+    const numeroSeguimiento = tracking || document.getElementById('numeroSeguimiento').value.trim();
+    
+    if (!numeroSeguimiento) {
+        alert('Por favor ingresa un número de seguimiento primero');
+        return;
+    }
+    
+    // Abrir trazabilidad en nueva ventana
+    window.open(`/trazabilidad_paquete/${numeroSeguimiento}`, '_blank');
+}
+
+// Función para limpiar consulta
+function limpiarConsulta() {
+    document.getElementById('numeroSeguimiento').value = '';
+    document.getElementById('resultadoConsulta').innerHTML = '';
+}
+
+// Animaciones y efectos visuales
+document.addEventListener('DOMContentLoaded', function() {
+    // Animación de entrada para las cards
+    const cards = document.querySelectorAll('.feature-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+    
+    // Efecto hover mejorado para botones
+    const buttons = document.querySelectorAll('.btn-modern');
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-3px) scale(1.05)';
+        });
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+});
+</script>
+{% endblock %}

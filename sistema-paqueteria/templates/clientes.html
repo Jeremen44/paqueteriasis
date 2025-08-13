@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes - Sistema de Paquetería{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users"></i> Gestión de Clientes</h2>
+    <a href="{{ url_for('nuevo_cliente') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nuevo Cliente
+    </a>
+</div>
+
+{% if clientes %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Lista de Clientes Registrados</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre Completo</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Fecha Registro</th>
+                        <th>Paquetes</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>{{ cliente.id }}</td>
+                        <td>
+                            <strong>{{ cliente.nombre }} {{ cliente.apellido }}</strong>
+                        </td>
+                        <td>
+                            <i class="fas fa-envelope text-muted"></i>
+                            {{ cliente.email }}
+                        </td>
+                        <td>
+                            <i class="fas fa-phone text-muted"></i>
+                            {{ cliente.telefono }}
+                        </td>
+                        <td>
+                            <i class="fas fa-map-marker-alt text-muted"></i>
+                            {{ cliente.direccion[:50] }}{% if cliente.direccion|length > 50 %}...{% endif %}
+                        </td>
+                        <td>{{ cliente.fecha_registro.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ cliente.paquetes|length }} paquetes</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-info" 
+                                        onclick="verDetalles({{ cliente.id }})" 
+                                        data-bs-toggle="modal" data-bs-target="#modalDetalles">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <a href="{{ url_for('recepcion_paquetes') }}?cliente_id={{ cliente.id }}" 
+                                   class="btn btn-outline-success" title="Asignar Paquete">
+                                    <i class="fas fa-box"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+    <h4 class="text-muted">No hay clientes registrados</h4>
+    <p class="text-muted">Comienza registrando tu primer cliente</p>
+    <a href="{{ url_for('nuevo_cliente') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Registrar Primer Cliente
+    </a>
+</div>
+{% endif %}
+
+<!-- Modal para detalles del cliente -->
+<div class="modal fade" id="modalDetalles" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalles del Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="contenidoModal">
+                <!-- Contenido cargado dinámicamente -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function verDetalles(clienteId) {
+    document.getElementById('contenidoModal').innerHTML = 
+        '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando detalles...</div>';
+    
+    // Buscar información del cliente en la tabla actual
+    const filaCliente = document.querySelector(`tr td:first-child`);
+    let clienteEncontrado = false;
+    
+    // Recorrer todas las filas de la tabla para encontrar el cliente
+    const filas = document.querySelectorAll('tbody tr');
+    filas.forEach(fila => {
+        const id = parseInt(fila.cells[0].textContent);
+        if (id === clienteId) {
+            const nombre = fila.cells[1].textContent.trim();
+            const email = fila.cells[2].textContent.replace(/\s+/g, ' ').trim();
+            const telefono = fila.cells[3].textContent.replace(/\s+/g, ' ').trim();
+            const direccion = fila.cells[4].textContent.replace(/\s+/g, ' ').trim();
+            const fecha = fila.cells[5].textContent.trim();
+            const paquetes = fila.cells[6].textContent.trim();
+            
+            document.getElementById('contenidoModal').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user"></i> Información Personal</h6>
+                        <p><strong>Nombre:</strong> ${nombre}</p>
+                        <p><strong>Email:</strong> ${email.replace('✉', '').trim()}</p>
+                        <p><strong>Teléfono:</strong> ${telefono.replace('📞', '').trim()}</p>
+                        <p><strong>Fecha de Registro:</strong> ${fecha}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-map-marker-alt"></i> Dirección</h6>
+                        <p>${direccion.replace('📍', '').trim()}</p>
+                        <h6><i class="fas fa-boxes"></i> Estadísticas</h6>
+                        <p><strong>Total de Paquetes:</strong> ${paquetes}</p>
+                    </div>
+                </div>
+            `;
+            clienteEncontrado = true;
+        }
+    });
+    
+    if (!clienteEncontrado) {
+        document.getElementById('contenidoModal').innerHTML = 
+            '<div class="alert alert-warning">Cliente no encontrado</div>';
+    }
+}
+</script>
+{% endblock %}

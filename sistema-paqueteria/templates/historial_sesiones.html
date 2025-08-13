@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Sesiones{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-history"></i> Historial de Sesiones</h2>
+                <div class="text-muted">
+                    <small>Auditoría de inicios y cierres de sesión</small>
+                </div>
+            </div>
+
+            <!-- Estadísticas rápidas -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ total_sesiones }}</h3>
+                            <p class="mb-0">Total Sesiones</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ sesiones_activas }}</h3>
+                            <p class="mb-0">Sesiones Activas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ sesiones_por_tipo|length }}</h3>
+                            <p class="mb-0">Tipos de Cierre</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ usuarios|length }}</h3>
+                            <p class="mb-0">Usuarios Activos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-filter"></i> Filtros de Búsqueda</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="usuario" class="form-label">Usuario</label>
+                            <input type="text" class="form-control" id="usuario" name="usuario" 
+                                   value="{{ request.args.get('usuario', '') }}" placeholder="Buscar usuario...">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="fecha_desde" class="form-label">Desde</label>
+                            <input type="date" class="form-control" id="fecha_desde" name="fecha_desde" 
+                                   value="{{ request.args.get('fecha_desde', '') }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="fecha_hasta" class="form-label">Hasta</label>
+                            <input type="date" class="form-control" id="fecha_hasta" name="fecha_hasta" 
+                                   value="{{ request.args.get('fecha_hasta', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="tipo" class="form-label">Tipo de Cierre</label>
+                            <select class="form-select" id="tipo" name="tipo">
+                                <option value="">Todos</option>
+                                <option value="manual" {{ 'selected' if request.args.get('tipo') == 'manual' }}>Manual</option>
+                                <option value="inactividad" {{ 'selected' if request.args.get('tipo') == 'inactividad' }}>Inactividad</option>
+                                <option value="forzado" {{ 'selected' if request.args.get('tipo') == 'forzado' }}>Forzado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                            <a href="{{ url_for('historial_sesiones') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabla de sesiones -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-table"></i> Registro de Sesiones (Últimas 500)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Inicio de Sesión</th>
+                                    <th>Fin de Sesión</th>
+                                    <th>Duración</th>
+                                    <th>Tipo de Cierre</th>
+                                    <th>IP Address</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sesion in sesiones %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ sesion.usuario.username }}</strong><br>
+                                        <small class="text-muted">{{ sesion.usuario.nombre }} {{ sesion.usuario.apellido }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ sesion.fecha_inicio.strftime('%d/%m/%Y') }}</strong><br>
+                                        <small class="text-muted">{{ sesion.fecha_inicio.strftime('%H:%M:%S') }}</small>
+                                    </td>
+                                    <td>
+                                        {% if sesion.fecha_fin %}
+                                        <strong>{{ sesion.fecha_fin.strftime('%d/%m/%Y') }}</strong><br>
+                                        <small class="text-muted">{{ sesion.fecha_fin.strftime('%H:%M:%S') }}</small>
+                                        {% else %}
+                                        <span class="text-muted">Sesión activa</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if sesion.duracion_minutos %}
+                                        <span class="badge bg-info">{{ sesion.duracion_minutos }} min</span>
+                                        {% else %}
+                                        <span class="text-muted">En curso</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if sesion.tipo_cierre == 'manual' %}
+                                        <span class="badge bg-success">Manual</span>
+                                        {% elif sesion.tipo_cierre == 'inactividad' %}
+                                        <span class="badge bg-warning">Inactividad</span>
+                                        {% elif sesion.tipo_cierre == 'forzado' %}
+                                        <span class="badge bg-danger">Forzado</span>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ sesion.ip_address or 'N/A' }}</small>
+                                    </td>
+                                    <td>
+                                        {% if sesion.activa %}
+                                        <span class="badge bg-success">Activa</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Cerrada</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen por tipo de cierre -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-chart-bar"></i> Resumen por Tipo de Cierre</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for tipo, cantidad in sesiones_por_tipo %}
+                                <div class="col-md-4">
+                                    <div class="card 
+                                        {% if tipo == 'manual' %}bg-success
+                                        {% elif tipo == 'inactividad' %}bg-warning
+                                        {% elif tipo == 'forzado' %}bg-danger
+                                        {% else %}bg-info
+                                        {% endif %} text-white">
+                                        <div class="card-body text-center">
+                                            <h3>{{ cantidad }}</h3>
+                                            <p class="mb-0">{{ tipo.title() }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
